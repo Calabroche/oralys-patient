@@ -40,39 +40,9 @@ export default function EcrirePage() {
   function envoyer() {
     const id = `d${Date.now()}`;
     update((s) => ({
-      demandes: [...s.demandes, { id, motif: motif!.titre, resume, envoyeeLe: maintenant() }],
+      demandes: [...s.demandes, { id, motifId: motif!.id, motif: motif!.titre, resume, envoyeeLe: maintenant() }],
       messages: [...s.messages, { id, de: "patient", texte: resume.map((x) => (x.label === "Motif" ? x.valeur : `${x.label} : ${x.valeur.toLowerCase()}`)).join(" · "), heure: maintenant() }],
     }));
-    // Démo : réponse simulée du secrétariat quelques secondes plus tard (dans la réalité, sous 24 h ouvrées).
-    setTimeout(() => {
-      update((s) => ({
-        messages: [
-          ...s.messages,
-          motif!.id === "mal"
-            ? {
-                id: `c${Date.now()}`,
-                de: "cabinet",
-                texte: `Bonjour ${patient.prenom}, au vu de votre dossier, le Dr Moreau souhaite vous voir aujourd'hui.`,
-                heure: maintenant(),
-                proposition: { titre: "RDV d'urgence proposé", detail: "Aujourd'hui, 16 h 30 · Dr Moreau · 20 min", statut: "proposee" },
-              }
-            : motif!.id === "rdv"
-              ? {
-                  id: `c${Date.now()}`,
-                  de: "cabinet",
-                  texte: `Bonjour ${patient.prenom}, nous pouvons vous recevoir cette semaine.`,
-                  heure: maintenant(),
-                  proposition: { titre: "Créneau proposé", detail: "Jeu. 11 déc., 9 h 15 · Dr Moreau · 30 min", statut: "proposee" },
-                }
-              : {
-                  id: `c${Date.now()}`,
-                  de: "cabinet",
-                  texte: `Bonjour ${patient.prenom}, merci pour votre message. Le Dr Moreau vous répond dès demain matin.`,
-                  heure: maintenant(),
-                },
-        ],
-      }));
-    }, 4000);
     setEtape(3);
   }
 
@@ -234,6 +204,9 @@ export default function EcrirePage() {
           </Body>
           <Footer>
             <Button onClick={() => router.push("/echanges")}>Suivre dans mes échanges</Button>
+            <Button variant="ghost" href="/soins/administratif">
+              Démo : voir la demande côté cabinet
+            </Button>
           </Footer>
         </>
       )}

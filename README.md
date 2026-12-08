@@ -16,6 +16,15 @@ Données fictives uniquement. L'état de la démo est gardé dans le navigateur 
 | Nouveau patient (Google) | V2 | page publique du cabinet → créneaux ou demande (agenda fermé) → compte créé |
 | Relier un cabinet | V3 | consentement multi-cabinets (INS) |
 
+## Côté cabinet
+
+| Écran | Planète | Ce qu'il montre |
+|---|---|---|
+| `/soins/administratif` | Soins | Les demandes de l'app arrivent avec les vocaux et les mails. Le cabinet envoie un créneau, il apparaît dans les Échanges du patient. |
+| `/manage/pilotage` | Gérant | Indicateurs de succès (données fictives du Miro), qui bougent avec ce qu'on fait dans la démo. |
+
+L'état de la démo est partagé (localStorage) : une demande envoyée côté patient apparaît côté cabinet, et l'inverse.
+
 ## Dev
 
 ```bash

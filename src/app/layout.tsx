@@ -22,12 +22,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="fr" className={`${inter.variable} h-full`}>
       <body className="min-h-full" suppressHydrationWarning>
-        <DemoProvider>
-          {/* Cadre mobile : plein écran sur téléphone, colonne centrée sur ordinateur. */}
-          <div className="mx-auto flex min-h-dvh w-full max-w-[440px] flex-col bg-slate-50 sm:shadow-floating">
-            {children}
-          </div>
-        </DemoProvider>
+        <DemoProvider>{children}</DemoProvider>
       </body>
     </html>
   );

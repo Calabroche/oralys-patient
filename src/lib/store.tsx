@@ -10,11 +10,17 @@ export type Message = {
   de: "patient" | "cabinet";
   texte: string;
   heure: string;
-  proposition?: { titre: string; detail: string; statut: "proposee" | "acceptee" | "autre" };
+  proposition?: {
+    titre: string;
+    detail: string;
+    statut: "proposee" | "acceptee" | "autre";
+    rdv?: { titre: string; date: string; heure: string; praticien: string; duree: string };
+  };
 };
 
 export type Demande = {
   id: string;
+  motifId: string;
   motif: string;
   resume: { label: string; valeur: string }[];
   envoyeeLe: string;
@@ -43,6 +49,9 @@ export type DemoState = {
   demandes: Demande[];
   cabinets: CabinetId[];
   nouveauPatient: { motif: string; creneau: string; nom: string } | null;
+  // Côté cabinet (Administratif d'Oralys Soins)
+  traites: string[];
+  liensEnvoyes: string[];
 };
 
 const initial: DemoState = {
@@ -65,6 +74,8 @@ const initial: DemoState = {
   demandes: [],
   cabinets: ["oralpes"],
   nouveauPatient: null,
+  traites: [],
+  liensEnvoyes: [],
 };
 
 const KEY = "oralys-patient-demo-v1";

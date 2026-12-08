@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Mail, MessageCircle, Search, LogIn, RotateCcw, ChevronRight, Stethoscope } from "lucide-react";
+import { Mail, MessageCircle, Search, LogIn, RotateCcw, ChevronRight, Stethoscope, Inbox, BarChart3 } from "lucide-react";
 import { Logo, Badge } from "@/components/ui";
 import { useDemo } from "@/lib/store";
 
@@ -78,6 +78,28 @@ export default function DemoHome() {
             <ChevronRight className="size-4 text-slate-400" />
           </Link>
         ))}
+      </div>
+
+      <div className="mt-8 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Côté cabinet</div>
+      <div className="mt-3 grid grid-cols-2 gap-2.5">
+        <Link href="/soins/administratif" className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:border-slate-300">
+          <span className="flex items-center gap-1.5 text-xs font-medium text-lime-900">
+            <span className="size-2 rounded-full bg-lime-400" /> Soins
+          </span>
+          <span className="mt-1.5 flex items-center gap-1 text-sm font-semibold">
+            <Inbox className="size-4" /> Administratif
+          </span>
+          <span className="mt-0.5 block text-xs text-muted-foreground">Les demandes de l&apos;app</span>
+        </Link>
+        <Link href="/manage/pilotage" className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:border-slate-300">
+          <span className="flex items-center gap-1.5 text-xs font-medium text-amber-900">
+            <span className="size-2 rounded-full bg-amber-400" /> Gérant
+          </span>
+          <span className="mt-1.5 flex items-center gap-1 text-sm font-semibold">
+            <BarChart3 className="size-4" /> Pilotage
+          </span>
+          <span className="mt-0.5 block text-xs text-muted-foreground">Indicateurs de succès</span>
+        </Link>
       </div>
 
       <button

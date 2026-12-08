@@ -28,7 +28,11 @@ export default function EchangesPage() {
       const rdvs =
         statut === "acceptee" && p
           ? [
-              { id: `rdv${id}`, cabinet: "oralpes" as const, titre: p.titre.includes("urgence") ? "RDV d'urgence" : "Consultation", date: "Aujourd'hui", heure: "16:30", praticien: "Dr Moreau", duree: "20 min" },
+              {
+                id: `rdv${id}`,
+                cabinet: "oralpes" as const,
+                ...(p.rdv ?? { titre: "Consultation", date: "Aujourd'hui", heure: "16:30", praticien: "Dr Moreau", duree: "20 min" }),
+              },
               ...s.rdvs,
             ]
           : s.rdvs;
