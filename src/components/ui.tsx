@@ -78,7 +78,7 @@ export function TopBar({ back, title, right }: { back?: string | true; title?: s
 
 export function Logo({ className }: { className?: string }) {
   // Logo officiel d'Oralys (même fichier que Soins), hauteur h-7 comme dans l'en-tête de Soins.
-  return <Image src="/images/oralys-logo-text.png" alt="Oralys" width={102} height={28} className={cn("h-7 w-auto", className)} priority />;
+  return <Image src="/images/oralys-logo-text.png" alt="Oralys" width={102} height={28} className={cn("h-7 w-auto shrink-0 self-start object-contain object-left", className)} priority />;
 }
 
 export function Body({ children, className }: { children: React.ReactNode; className?: string }) {
