@@ -1,0 +1,117 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import type { CabinetId } from "./data";
+
+export type DevisStatut = "a_valider" | "en_discussion" | "signe" | "refuse";
+
+export type Message = {
+  id: string;
+  de: "patient" | "cabinet";
+  texte: string;
+  heure: string;
+  proposition?: { titre: string; detail: string; statut: "proposee" | "acceptee" | "autre" };
+};
+
+export type Demande = {
+  id: string;
+  motif: string;
+  resume: { label: string; valeur: string }[];
+  envoyeeLe: string;
+};
+
+export type Rdv = {
+  id: string;
+  cabinet: CabinetId;
+  titre: string;
+  date: string;
+  heure: string;
+  praticien: string;
+  duree: string;
+};
+
+export type DemoState = {
+  active: boolean;
+  profil: string;
+  devisStatut: DevisStatut;
+  optionId: string;
+  mutuelleDeposee: boolean;
+  hesitation: { motifs: string[]; note: string; rappel: boolean } | null;
+  paiement: { mode: "acompte" | "3x"; montant: number } | null;
+  rdvs: Rdv[];
+  messages: Message[];
+  demandes: Demande[];
+  cabinets: CabinetId[];
+  nouveauPatient: { motif: string; creneau: string; nom: string } | null;
+};
+
+const initial: DemoState = {
+  active: false,
+  profil: "moi",
+  devisStatut: "a_valider",
+  optionId: "zircone",
+  mutuelleDeposee: false,
+  hesitation: null,
+  paiement: null,
+  rdvs: [],
+  messages: [
+    {
+      id: "m0",
+      de: "cabinet",
+      texte: "Bonjour Claire, votre devis pour la dent 36 est disponible dans votre espace. N'hésitez pas si vous avez une question.",
+      heure: "2 déc., 11:02",
+    },
+  ],
+  demandes: [],
+  cabinets: ["oralpes"],
+  nouveauPatient: null,
+};
+
+const KEY = "oralys-patient-demo-v1";
+
+type Ctx = {
+  state: DemoState;
+  update: (patch: Partial<DemoState> | ((s: DemoState) => Partial<DemoState>)) => void;
+  reset: () => void;
+  ready: boolean;
+};
+
+const DemoContext = createContext<Ctx | null>(null);
+
+export function DemoProvider({ children }: { children: React.ReactNode }) {
+  const [state, setState] = useState<DemoState>(initial);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(KEY);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture unique au montage
+      if (raw) setState({ ...initial, ...JSON.parse(raw) });
+    } catch {}
+    setReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch {}
+  }, [state, ready]);
+
+  const update = useCallback<Ctx["update"]>((patch) => {
+    setState((s) => ({ ...s, ...(typeof patch === "function" ? patch(s) : patch) }));
+  }, []);
+
+  const reset = useCallback(() => setState(initial), []);
+
+  return <DemoContext.Provider value={{ state, update, reset, ready }}>{children}</DemoContext.Provider>;
+}
+
+export function useDemo() {
+  const ctx = useContext(DemoContext);
+  if (!ctx) throw new Error("useDemo hors DemoProvider");
+  return ctx;
+}
+
+export const maintenant = () =>
+  new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });

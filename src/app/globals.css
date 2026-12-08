@@ -1,26 +1,172 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Design system Oralys (repris tel quel de libs/ui d'Oralys Soins) :
+ * bleu profond 950 = texte et primaire, vert citron 200 = accent de marque,
+ * slate pour les bordures et le texte secondaire, Inter + Circular Air.
+ */
+
+@font-face {
+  font-family: "Circular Air";
+  src: url("/fonts/CircularAir-Book.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Circular Air";
+  src: url("/fonts/CircularAir-Bold.ttf") format("truetype");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@theme {
+  --font-sans: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-heading: "Circular Air", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --color-primary: #172a3a;
+  --color-primary-foreground: #ffffff;
+  --color-muted-foreground: #5c6d84;
+  --color-border: #e2e8f0;
+  --color-accent: #e6ff97;
+  --color-destructive: #dc2626;
+
+  --color-vert-citron-50: #faffe5;
+  --color-vert-citron-100: #f3ffc8;
+  --color-vert-citron-200: #e6ff97;
+  --color-vert-citron-300: #d2fb5b;
+  --color-vert-citron-400: #bcf229;
+  --color-vert-citron-500: #9dd80a;
+  --color-vert-citron-600: #79ad03;
+  --color-vert-citron-700: #5b8308;
+  --color-vert-citron-800: #49670d;
+
+  --color-bleu-profond-50: #f3f8fc;
+  --color-bleu-profond-100: #e7f0f7;
+  --color-bleu-profond-200: #c9dfee;
+  --color-bleu-profond-300: #9ac5df;
+  --color-bleu-profond-400: #64a6cc;
+  --color-bleu-profond-500: #418bb6;
+  --color-bleu-profond-600: #2f6f9a;
+  --color-bleu-profond-700: #275a7d;
+  --color-bleu-profond-800: #244c68;
+  --color-bleu-profond-900: #234157;
+  --color-bleu-profond-950: #172a3a;
+
+  --color-bleu-glacier-50: #f0f8ff;
+  --color-bleu-glacier-100: #dff0ff;
+  --color-bleu-glacier-200: #b5e0ff;
+  --color-bleu-glacier-300: #79caff;
+  --color-bleu-glacier-500: #0796f0;
+  --color-bleu-glacier-700: #005fa6;
+  --color-bleu-glacier-800: #035089;
+
+  --color-rose-poudre-50: #fef4f2;
+  --color-rose-poudre-100: #fee1db;
+  --color-rose-poudre-200: #fed3ca;
+  --color-rose-poudre-300: #fdb3a4;
+  --color-rose-poudre-500: #f06143;
+  --color-rose-poudre-600: #dd4525;
+  --color-rose-poudre-700: #ba361b;
+  --color-rose-poudre-800: #9a301a;
+
+  --color-mauve-50: #fcf4ff;
+  --color-mauve-100: #f7e8ff;
+  --color-mauve-200: #ecc5fe;
+  --color-mauve-500: #c545f0;
+  --color-mauve-700: #911bb0;
+
+  --color-oralink-50: #eafeff;
+  --color-oralink-100: #cbfbff;
+  --color-oralink-200: #9ef5ff;
+  --color-oralink-700: #037a9b;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
+
+  --shadow-floating: 0 0 15px -3px rgb(0 0 0 / 0.15), 0 0 6px -4px rgb(0 0 0 / 0.15);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--color-slate-100);
+    color: var(--color-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .text-heading-xl {
+    font-family: var(--font-heading);
+    font-size: 1.625rem;
+    line-height: 2rem;
+    letter-spacing: -0.04em;
+    font-weight: 600;
+  }
+  .text-heading-lg {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    letter-spacing: -0.035em;
+    font-weight: 600;
+  }
+  .text-heading-md {
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    line-height: 1.5rem;
+    letter-spacing: -0.03em;
+    font-weight: 600;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .pb-safe {
+    padding-bottom: max(env(safe-area-inset-bottom), 0px);
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+.animate-sheet-up {
+  animation: sheet-up 0.25s ease-out;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-fade-in {
+  animation: fade-in 0.25s ease-out;
 }

@@ -1,65 +1,91 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import Link from "next/link";
+import { Mail, MessageCircle, Search, LogIn, RotateCcw, ChevronRight, Stethoscope } from "lucide-react";
+import { Logo, Badge } from "@/components/ui";
+import { useDemo } from "@/lib/store";
+
+const parcours = [
+  {
+    href: "/mail",
+    icon: Mail,
+    titre: "Je reçois mon devis par mail",
+    detail: "Patient connu · comprendre, signer, payer, planifier",
+    version: "V1",
+  },
+  {
+    href: "/sms",
+    icon: MessageCircle,
+    titre: "Le cabinet m'envoie le lien",
+    detail: "Vu au cabinet, sans compte · activation de l'espace",
+    version: "V1",
+  },
+  {
+    href: "/accueil",
+    icon: Stethoscope,
+    titre: "J'écris à mon cabinet",
+    detail: "4e voie · questions du dentiste, le cabinet décide",
+    version: "V2",
+    avantAccueil: true,
+  },
+  {
+    href: "/c/oralpes",
+    icon: Search,
+    titre: "Nouveau patient, depuis Google",
+    detail: "Page du cabinet · créneaux ou demande",
+    version: "V2",
+  },
+  {
+    href: "/connexion",
+    icon: LogIn,
+    titre: "Je me reconnecte",
+    detail: "Connexions suivantes · e-mail et mot de passe",
+    version: "V1",
+  },
+];
+
+export default function DemoHome() {
+  const { reset, update } = useDemo();
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <main className="flex flex-1 flex-col px-5 pb-10 pt-8">
+      <Logo />
+      <div className="mt-10">
+        <Badge tone="citron">Prototype · données fictives</Badge>
+        <h1 className="text-heading-xl mt-3">Oralys Patient</h1>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          Voir, comprendre et agir sur mes soins dentaires, directement relié au logiciel de mon dentiste.
+        </p>
+      </div>
+
+      <div className="mt-8 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Choisir un parcours</div>
+      <div className="mt-3 space-y-2.5">
+        {parcours.map(({ href, icon: Icon, titre, detail, version, avantAccueil }) => (
+          <Link
+            key={href}
+            href={href}
+            onClick={() => avantAccueil && update({ active: true })}
+            className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-slate-300"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-vert-citron-200 text-primary">
+              <Icon className="size-5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center gap-2 text-[15px] font-semibold">
+                {titre} <Badge tone={version === "V1" ? "primary" : "mauve"}>{version}</Badge>
+              </span>
+              <span className="block text-xs text-muted-foreground">{detail}</span>
+            </span>
+            <ChevronRight className="size-4 text-slate-400" />
+          </Link>
+        ))}
+      </div>
+
+      <button
+        onClick={reset}
+        className="mt-8 inline-flex items-center gap-2 self-center text-sm font-medium text-muted-foreground hover:text-primary"
+      >
+        <RotateCcw className="size-4" /> Remettre la démo à zéro
+      </button>
+    </main>
   );
 }

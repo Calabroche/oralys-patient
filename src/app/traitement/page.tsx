@@ -1,0 +1,83 @@
+"use client";
+
+import { Check } from "lucide-react";
+import { Body, Button, Card, Footer, TopBar, cn } from "@/components/ui";
+import { devis, euros, resteACharge } from "@/lib/data";
+import { useDemo } from "@/lib/store";
+
+export default function TraitementPage() {
+  const { state } = useDemo();
+  const o = devis.options.find((x) => x.id === state.optionId)!;
+  const rac = resteACharge(o);
+  const paye = state.paiement ? (state.paiement.mode === "acompte" ? state.paiement.montant : state.paiement.montant) : 0;
+  const pose = state.rdvs.find((r) => r.id === "pose");
+  const signe = state.devisStatut === "signe";
+
+  const etapes = [
+    { titre: "Consultation et devis", detail: signe ? "2 déc. · signé" : "2 déc. · à valider", etat: signe ? "fait" : "encours" },
+    {
+      titre: "Préparation de la dent",
+      detail: pose ? `${pose.date} · ${pose.heure} · Dr Moreau` : "à planifier",
+      etat: signe ? "encours" : "avenir",
+    },
+    { titre: "Pose de la couronne", detail: "janvier", etat: "avenir" },
+    { titre: "Contrôle", detail: "rappel automatique à 6 mois", etat: "avenir" },
+  ] as const;
+
+  return (
+    <main className="flex flex-1 flex-col">
+      <TopBar back="/accueil" title="Mon traitement" />
+      <Body>
+        <h1 className="text-heading-xl">{devis.titre}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{o.libelle} · Oralpes</p>
+
+        <div className="relative mt-6">
+          <div className="absolute bottom-4 left-[13px] top-4 w-0.5 bg-slate-200" />
+          {etapes.map((e) => (
+            <div key={e.titre} className="relative flex items-start gap-4 pb-5">
+              <span
+                className={cn(
+                  "flex size-7 shrink-0 items-center justify-center rounded-full",
+                  e.etat === "fait" && "bg-primary text-vert-citron-200",
+                  e.etat === "encours" && "bg-vert-citron-200 ring-4 ring-vert-citron-100",
+                  e.etat === "avenir" && "border-2 border-slate-200 bg-white",
+                )}
+              >
+                {e.etat === "fait" && <Check className="size-3.5" strokeWidth={3} />}
+              </span>
+              <div>
+                <div className={cn("text-sm font-semibold", e.etat === "avenir" && "text-muted-foreground")}>{e.titre}</div>
+                <div className="text-xs text-muted-foreground">{e.detail}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="rounded-xl bg-primary p-4 text-white">
+          <div className="text-xs font-semibold uppercase tracking-wide text-vert-citron-200">Après votre RDV</div>
+          <p className="mt-2 text-sm leading-relaxed text-bleu-profond-100">
+            Vos consignes s&apos;afficheront ici le jour même, avec un message de suivi le lendemain.
+          </p>
+        </div>
+
+        <Card className="mt-3 flex items-center justify-between">
+          <div>
+            <div className="text-sm font-semibold">Paiements</div>
+            <div className="text-xs text-muted-foreground">
+              {paye ? `${euros(paye)} réglé · reste ${euros(Math.max(rac - paye, 0))}` : `Reste à charge estimé ${euros(rac)}`}
+            </div>
+          </div>
+          <div
+            className="size-12 rounded-full"
+            style={{ background: `conic-gradient(#172a3a 0 ${rac ? Math.round((paye / rac) * 100) : 100}%, #e2e8f0 0 100%)` }}
+          />
+        </Card>
+      </Body>
+      {!pose && signe && (
+        <Footer>
+          <Button href="/devis/confirmation">Planifier la pose</Button>
+        </Footer>
+      )}
+    </main>
+  );
+}
