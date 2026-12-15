@@ -51,7 +51,7 @@ export function PatientFrame({ children }: { children: React.ReactNode }) {
   };
 
   // La page praticien reprend la fiche patient de Soins : pleine largeur, ses colonnes gèrent leur défilement
-  const pleineLargeur = path.startsWith("/cabinet/");
+  const pleineLargeur = path.startsWith("/cabinet/") || path === "/echanges";
   const espace = ESPACE.some((p) => path === p || path.startsWith(p + "/"));
 
   return (

@@ -35,6 +35,7 @@ export default function EcrirePage() {
   const router = useRouter();
   const { update } = useDemo();
   const [etape, setEtape] = useState<1 | 2 | 3>(1);
+  const [envoyeId, setEnvoyeId] = useState<string | null>(null);
   const [motif, setMotif] = useState<(typeof motifsEcrire)[number] | null>(
     null,
   );
@@ -104,6 +105,7 @@ export default function EcrirePage() {
         ...s.messages,
         {
           id,
+          fil: `demande-${id}`,
           de: "patient",
           texte: resume
             .map((x) =>
@@ -116,6 +118,7 @@ export default function EcrirePage() {
         },
       ],
     }));
+    setEnvoyeId(id);
     setEtape(3);
   }
 
@@ -338,7 +341,7 @@ export default function EcrirePage() {
             </div>
           </Body>
           <Footer>
-            <Button onClick={() => router.push("/echanges")}>
+            <Button onClick={() => router.push(envoyeId ? `/echanges?fil=demande-${envoyeId}` : "/echanges")}>
               Suivre dans mes échanges
             </Button>
             <Button variant="ghost" href="/soins/administratif">

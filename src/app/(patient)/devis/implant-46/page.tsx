@@ -125,7 +125,7 @@ export default function DevisImplantPage() {
       </Body>
       <Footer className="ordi:max-w-none">
         {signe ? (
-          <Button href="/echanges">Voir le créneau proposé</Button>
+          <Button href="/echanges?fil=implant-46">Voir le créneau proposé</Button>
         ) : (
           <>
             <Button
@@ -136,6 +136,7 @@ export default function DevisImplantPage() {
                     ...s.messages,
                     {
                       id: `impl${Date.now()}`,
+                      fil: "implant-46",
                       de: "cabinet",
                       texte: "Merci Claire, devis bien reçu. Je vous propose ce créneau pour l'extraction de la 46.",
                       heure: maintenant(),

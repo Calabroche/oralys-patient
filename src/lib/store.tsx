@@ -7,6 +7,8 @@ export type DevisStatut = "a_valider" | "en_discussion" | "signe" | "refuse";
 
 export type Message = {
   id: string;
+  // Conversation à laquelle appartient le message (voir lib/echanges.ts). Absent = devis couronne 36.
+  fil?: string;
   de: "patient" | "cabinet";
   texte: string;
   heure: string;
@@ -24,6 +26,7 @@ export type Demande = {
   motif: string;
   resume: { label: string; valeur: string }[];
   envoyeeLe: string;
+  cabinet?: CabinetId; // cabinet choisi (« Chez qui ? »), Oralpes par défaut
 };
 
 export type Rdv = {
@@ -72,6 +75,8 @@ export type DemoState = {
   signeAuFauteuil: boolean;
   // Mon profil : proches ajoutés par le patient, préférences de notification
   prochesAjoutes: { id: string; prenom: string; lien: string; naissance: string }[];
+  // Conversations déjà ouvertes (les autres avec un dernier message du cabinet sont « non lues »)
+  filsLus: string[];
   notifications: Record<string, { sms: boolean; email: boolean }>;
 };
 
@@ -104,6 +109,7 @@ const initial: DemoState = {
   devisQuestions: [],
   signeAuFauteuil: false,
   prochesAjoutes: [],
+  filsLus: [],
   notifications: {
     rdv: { sms: true, email: true },
     messages: { sms: false, email: true },

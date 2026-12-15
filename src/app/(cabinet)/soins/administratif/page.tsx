@@ -417,6 +417,7 @@ export default function AdministratifPage() {
     const msg: Message | undefined = i.live
       ? {
           id: `c${Date.now()}`,
+          fil: state.demandes.some((d) => d.id === i.id) ? `demande-${i.id}` : undefined,
           de: "cabinet",
           texte:
             i.motifId === "mal"
@@ -455,6 +456,7 @@ export default function AdministratifPage() {
       i.live && texte.trim()
         ? {
             id: `c${Date.now()}`,
+            fil: state.demandes.some((d) => d.id === i.id) ? `demande-${i.id}` : undefined,
             de: "cabinet",
             texte: texte.trim(),
             heure: maintenant(),
