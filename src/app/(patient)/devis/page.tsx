@@ -2,7 +2,7 @@
 
 import { ChevronRight } from "lucide-react";
 import { Badge, Body, Card, Screen, Title } from "@/components/ui";
-import { devis, euros } from "@/lib/data";
+import { calculImplant, devis, devisImplant, euros, texteFourchette } from "@/lib/data";
 import { useDemo } from "@/lib/store";
 
 const statutBadge = {
@@ -33,6 +33,24 @@ export default function DevisListPage() {
                 {state.devisStatut === "signe"
                   ? `${option.libelle} · ${euros(option.prix)}`
                   : `3 options · à valider avant le ${devis.echeance}`}
+              </div>
+            </div>
+            <ChevronRight className="size-4 text-slate-400" />
+          </div>
+        </Card>
+        <Card href="/devis/implant-46" className="mt-3">
+          <div className="flex items-start justify-between">
+            {statutBadge[state.devisImplantStatut]}
+            <span className="text-xs text-muted-foreground">Oralpes · {devisImplant.dateConsultation}</span>
+          </div>
+          <div className="mt-2 flex items-center justify-between">
+            <div>
+              <div className="text-[15px] font-semibold">{devisImplant.titre}</div>
+              <div className="text-xs text-muted-foreground">
+                {(() => {
+                  const r = calculImplant(state.mutuelle).reste;
+                  return `3 étapes · reste ${texteFourchette({ min: Math.round(r.min), max: Math.round(r.max), exact: r.exact })}`;
+                })()}
               </div>
             </div>
             <ChevronRight className="size-4 text-slate-400" />

@@ -18,8 +18,8 @@ import {
 } from "lucide-react";
 import { Avatar, Badge, Button, cn } from "@/components/ui";
 import { OdontogrammePatient } from "@/components/odontogramme-oralys/OdontogrammePatient";
-import { RDV_POSE_ID, STRUCTURE_ADULTE, actesPrevus, actesRealises, dentsAvecRadio } from "@/lib/odontogramme-demo";
-import { cabinets, devis, documents, euros, fourchette, texteFourchette } from "@/lib/data";
+import { RDV_EXTRACTION_ID, RDV_IMPLANT_ID, RDV_POSE_ID, STRUCTURE_ADULTE, actesPrevus, actesRealises, dentsAvecRadio } from "@/lib/odontogramme-demo";
+import { cabinets, devis, devisImplant, documents, euros, fourchette, texteFourchette } from "@/lib/data";
 import { acompteDemande, useDemo } from "@/lib/store";
 
 /*
@@ -36,6 +36,8 @@ const MOTIFS = {
   soin: { nom: "Soin", couleur: "#3B82F6" },
   consultation: { nom: "Consultation", couleur: "#14B8A6" },
   endo: { nom: "Endodontie", couleur: "#F59E0B" },
+  chirurgie: { nom: "Chirurgie", couleur: "#EF4444" },
+  implanto: { nom: "Implantologie", couleur: "#0EA5E9" },
 } satisfies Record<string, Motif>;
 
 type RdvListe = {
@@ -50,6 +52,7 @@ type RdvListe = {
   emphase: string | null; // appointmentId mis en avant sur l'odontogramme
   aConfirmer?: boolean;
   devis?: boolean;
+  devisImplant?: boolean;
 };
 
 type Panneau = "rdv" | "paiement" | "chat" | "docs";
@@ -61,6 +64,8 @@ export function PraticienOrdi({ cabinetId }: { cabinetId: keyof typeof cabinets 
   const { state } = useDemo();
   const signe = state.devisStatut === "signe";
   const pose = state.rdvs.find((r) => r.id === "pose");
+  const rdvExtraction = state.rdvs.find((r) => r.titre === "Extraction de la 46");
+  const implantSigne = state.devisImplantStatut === "signe";
   const o = devis.options.find((x) => x.id === state.optionId)!;
   const f = fourchette(o, state.mutuelleDeposee, state.mutuelle);
   const verse = state.paiement?.montant ?? 0;
@@ -70,6 +75,19 @@ export function PraticienOrdi({ cabinetId }: { cabinetId: keyof typeof cabinets 
 
   const liste: RdvListe[] = traitant
     ? [
+        { id: "implant", titre: "Pose de l'implant", date: null, duree: 60, motif: MOTIFS.implanto, passe: false, dents: [46], emphase: RDV_IMPLANT_ID, devisImplant: true },
+        {
+          id: "extraction",
+          titre: "Extraction de la 46",
+          date: rdvExtraction ? rdvExtraction.date : null,
+          heure: rdvExtraction?.heure,
+          duree: 30,
+          motif: MOTIFS.chirurgie,
+          passe: false,
+          dents: [46],
+          emphase: RDV_EXTRACTION_ID,
+          devisImplant: true,
+        },
         { id: "pose-couronne", titre: "Pose de la couronne", date: null, duree: 45, motif: MOTIFS.prothese, passe: false, dents: [36], emphase: RDV_POSE_ID },
         {
           id: "pose",
@@ -157,6 +175,7 @@ export function PraticienOrdi({ cabinetId }: { cabinetId: keyof typeof cabinets 
                   setPanneau("rdv");
                 }}
                 signe={signe}
+                implantSigneCarte={implantSigne}
               />
             </div>
           ))}
@@ -262,6 +281,18 @@ export function PraticienOrdi({ cabinetId }: { cabinetId: keyof typeof cabinets 
                     </li>
                   ))}
                 </ul>
+                {sel.devisImplant && (
+                  <Link href="/devis/implant-46" className="mt-4 flex items-center justify-between rounded-md border border-slate-200 px-4 py-3 text-sm hover:bg-slate-50">
+                    <span>
+                      <b>Devis {devisImplant.titre.toLowerCase()}</b>
+                      <span className="block text-xs text-muted-foreground">{implantSigne ? "Signé" : `3 étapes · à valider avant le ${devisImplant.echeance}`}</span>
+                    </span>
+                    <span className="flex items-center gap-2">
+                      {implantSigne ? <Badge tone="citron">Signé</Badge> : <Badge tone="rose">À signer</Badge>}
+                      <ChevronRight className="size-4 text-slate-400" />
+                    </span>
+                  </Link>
+                )}
                 {(sel.devis || sel.emphase === RDV_POSE_ID) && (
                   <Link href="/devis/couronne-36" className="mt-4 flex items-center justify-between rounded-md border border-slate-200 px-4 py-3 text-sm hover:bg-slate-50">
                     <span>
@@ -355,7 +386,7 @@ export function PraticienOrdi({ cabinetId }: { cabinetId: keyof typeof cabinets 
 
 // Carte de rendez-vous reprise d'AppointmentListCard (Soins) : barre de couleur du motif à gauche,
 // date · heure en gras, badge du motif · durée, pointillés si à planifier, grisée si passée.
-function CarteRdv({ r, selectionne, onClick, signe }: { r: RdvListe; selectionne: boolean; onClick: () => void; signe: boolean }) {
+function CarteRdv({ r, selectionne, onClick, signe, implantSigneCarte }: { r: RdvListe; selectionne: boolean; onClick: () => void; signe: boolean; implantSigneCarte: boolean }) {
   const muted = r.passe ? "text-muted-foreground" : "text-foreground";
   return (
     <button
@@ -385,6 +416,7 @@ function CarteRdv({ r, selectionne, onClick, signe }: { r: RdvListe; selectionne
         )}
         <span className="flex-1" />
         {r.aConfirmer && <Badge tone="rose">À confirmer</Badge>}
+        {r.devisImplant && !r.date && !implantSigneCarte && <Badge tone="rose">Devis à signer</Badge>}
         {r.devis && (signe ? <Badge tone="citron">Devis signé</Badge> : <Badge tone="rose">Devis à signer</Badge>)}
       </div>
       <div className={cn("flex items-center gap-1.5", muted)}>

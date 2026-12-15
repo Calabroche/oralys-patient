@@ -176,3 +176,87 @@ export const motifsEcrire = [
 ];
 
 export const motifsHesitation = ["Le prix", "J'attends ma mutuelle", "Besoin de réfléchir", "Je veux un autre avis", "Autre"];
+
+// ---------- Second plan : extraction puis implant, dent 46 ----------
+// La 46 est fracturée sous la gencive : elle ne peut pas être gardée (pas de couronne possible).
+// Montants fictifs mais vraisemblables. L'implant n'est pas remboursé par l'Assurance maladie :
+// seule la mutuelle peut verser un forfait, selon le contrat.
+export type LigneImplant = {
+  id: string;
+  libelle: string;
+  code?: string;
+  prix: number;
+  assuranceMaladie: number;
+  mutuelle: (c: ContratMutuelle) => number;
+  mutuelleMin: number;
+  mutuelleMax: number;
+};
+const FORFAIT_IMPLANT: Record<number, number> = { 125: 0, 200: 300, 300: 500, 400: 800 };
+const BR_COURONNE_IMPLANT = 107.5;
+export const devisImplant = {
+  id: "implant-46",
+  titre: "Extraction et implant, dent 46",
+  dent: 46,
+  praticien: "Dr Moreau",
+  dateConsultation: "2 déc.",
+  echeance: "31 janv.",
+  pourquoi:
+    "La 46 est fracturée sous la gencive, elle ne peut pas être gardée. On l'enlève, la gencive cicatrise, puis un implant (une racine en titane) vient porter une nouvelle couronne.",
+  lignes: [
+    {
+      id: "extraction",
+      libelle: "Extraction de la dent",
+      code: "HBGD036",
+      prix: 33.44,
+      assuranceMaladie: 23.41,
+      mutuelle: () => 10.03,
+      mutuelleMin: 10.03,
+      mutuelleMax: 10.03,
+    },
+    {
+      id: "implant",
+      libelle: "Pose de l'implant",
+      code: "LBLD015",
+      prix: 1200,
+      assuranceMaladie: 0,
+      mutuelle: (c: ContratMutuelle) => FORFAIT_IMPLANT[c.niveau] ?? 0,
+      mutuelleMin: 0,
+      mutuelleMax: 800,
+    },
+    {
+      id: "couronne-implant",
+      libelle: "Pilier et couronne sur implant",
+      prix: 900,
+      assuranceMaladie: 64.5,
+      mutuelle: (c: ContratMutuelle) => Math.max(0, Math.min(900 - 64.5, Math.round((c.niveau / 100) * BR_COURONNE_IMPLANT * 100) / 100 - 64.5)),
+      mutuelleMin: 69.88,
+      mutuelleMax: 365.5,
+    },
+  ] satisfies LigneImplant[],
+  etapes: [
+    { id: "consult", titre: "Consultation et devis", detail: "2 déc. · radio panoramique" },
+    { id: "extraction", titre: "Extraction de la 46", detail: "30 min · anesthésie locale" },
+    { id: "cicatrisation", titre: "Cicatrisation de la gencive", detail: "2 à 3 mois" },
+    { id: "implant", titre: "Pose de l'implant", detail: "1 h · anesthésie locale" },
+    { id: "osteo", titre: "L'implant se soude à l'os", detail: "3 mois" },
+    { id: "couronne", titre: "Pose de la couronne sur implant", detail: "2 rendez-vous" },
+  ],
+};
+
+// Montants du devis implant : exacts avec un contrat de mutuelle, sinon fourchette (min/max)
+export function calculImplant(contrat: ContratMutuelle | null) {
+  const lignes = devisImplant.lignes.map((l) => {
+    const mMin = contrat ? l.mutuelle(contrat) : l.mutuelleMin;
+    const mMax = contrat ? l.mutuelle(contrat) : l.mutuelleMax;
+    const r2 = (n: number) => Math.max(0, Math.round(n * 100) / 100);
+    return { ...l, mMin, mMax, resteMin: r2(l.prix - l.assuranceMaladie - mMax), resteMax: r2(l.prix - l.assuranceMaladie - mMin) };
+  });
+  const somme = (k: "prix" | "assuranceMaladie" | "mMin" | "mMax" | "resteMin" | "resteMax") =>
+    Math.round(lignes.reduce((t, l) => t + l[k], 0) * 100) / 100;
+  return {
+    lignes,
+    prix: somme("prix"),
+    assuranceMaladie: somme("assuranceMaladie"),
+    reste: { min: somme("resteMin"), max: somme("resteMax"), exact: !!contrat },
+  };
+}

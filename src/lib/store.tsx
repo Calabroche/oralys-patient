@@ -52,6 +52,8 @@ export type DemoState = {
   mutuelleDeposee: boolean;
   // Contrat de mutuelle renseigné dans Mon profil (null = pas encore renseigné)
   mutuelle: ContratMutuelle | null;
+  // Second devis : extraction + implant de la 46
+  devisImplantStatut: "a_valider" | "signe";
   hesitation: { motifs: string[]; note: string; rappel: boolean } | null;
   paiement: { mode: "acompte" | "3x"; montant: number } | null;
   rdvs: Rdv[];
@@ -76,6 +78,7 @@ const initial: DemoState = {
   optionId: "zircone",
   mutuelleDeposee: false,
   mutuelle: null,
+  devisImplantStatut: "a_valider",
   hesitation: null,
   paiement: null,
   rdvs: [],

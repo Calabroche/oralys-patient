@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   CalendarDays,
   ChevronRight,
+  FileText,
   HeartHandshake,
   MessageSquare,
   Plus,
@@ -22,6 +23,7 @@ import { useState } from "react";
 import {
   cabinets,
   devis,
+  devisImplant,
   euros,
   fourchette,
   patient,
@@ -173,6 +175,21 @@ export default function AccueilPage() {
                 <ChevronRight className="size-4 text-slate-400" />
               </Card>
             )}
+
+            {/* Second devis du cabinet : extraction + implant de la 46 */}
+            <Card href="/devis/implant-46" className="mt-3 flex items-center gap-3">
+              <span className="flex size-10 items-center justify-center rounded-lg bg-rose-poudre-100 text-rose-poudre-800">
+                <FileText className="size-5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold">Devis {devisImplant.titre.toLowerCase()}</span>
+                <span className="block text-xs text-muted-foreground">
+                  {state.devisImplantStatut === "signe" ? "Signé · extraction à planifier" : `À valider avant le ${devisImplant.echeance}`}
+                </span>
+              </span>
+              {state.devisImplantStatut === "signe" ? <Badge tone="citron">Signé</Badge> : <Badge tone="rose">À valider</Badge>}
+              <ChevronRight className="size-4 text-slate-400" />
+            </Card>
 
             <label className="mt-5 flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm shadow-sm">
               <Search className="size-4 text-muted-foreground" />

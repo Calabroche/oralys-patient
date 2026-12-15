@@ -13,6 +13,8 @@ export const STRUCTURE_ADULTE = [
 ];
 
 export const RDV_POSE_ID = "pose";
+export const RDV_EXTRACTION_ID = "extraction-46";
+export const RDV_IMPLANT_ID = "implant-46";
 
 // Actes déjà faits (bleu dans Oralys)
 export const actesRealises: PatientOdontogramToothItemsOutput[] = [
@@ -60,7 +62,26 @@ export const actesPrevus: PatientOdontogramToothItemsOutput[] = [
       },
     ],
   },
+  // Second plan : extraction de la 46 puis implant (dessinés par Oralys : dent retirée, implant)
+  {
+    toothIso: 46,
+    appointmentItems: [
+      {
+        appointmentId: RDV_EXTRACTION_ID,
+        date: null,
+        items: [{ id: "p2", code: "HBGD036", label: "Extraction", faces: [], type: PatientOdontogramItemType.Act }],
+      },
+      {
+        appointmentId: RDV_IMPLANT_ID,
+        date: null,
+        items: [
+          { id: "p3", code: "LBLD015", label: "Implant", faces: [], type: PatientOdontogramItemType.Act },
+          { id: "p4", label: "Couronne sur implant", faces: [], type: PatientOdontogramItemType.Act },
+        ],
+      },
+    ],
+  },
 ];
 
 // Dents qui ont une radio dans le dossier (petite icône image dans Oralys)
-export const dentsAvecRadio = [36, 26];
+export const dentsAvecRadio = [36, 26, 46];

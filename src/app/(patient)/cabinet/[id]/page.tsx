@@ -46,6 +46,7 @@ import {
 import { acompteDemande, useDemo } from "@/lib/store";
 import { useVue } from "@/components/vue-patient";
 import { PraticienOrdi } from "@/components/praticien-ordi";
+import { FriseImplant } from "@/components/plan-implant";
 
 type Onglet = "rdv" | "paiement" | "chat" | "docs";
 
@@ -344,7 +345,22 @@ export default function PraticienPage({
                         ))}
                       </div>
                     </Card>
-                  ) : (
+                  ) : null}
+                  {traitant && (
+                    <Card>
+                      <div className="mb-3 flex items-start justify-between gap-3">
+                        <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                          Plan de traitement · dent 46
+                        </div>
+                        <Link href="/devis/implant-46" className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-primary">
+                          {state.devisImplantStatut === "signe" ? "Devis signé" : "Devis à valider"}
+                          <ChevronRight className="size-3.5" />
+                        </Link>
+                      </div>
+                      <FriseImplant signe={state.devisImplantStatut === "signe"} compact />
+                    </Card>
+                  )}
+                  {!traitant && (
                     <p className="rounded-xl border border-dashed border-slate-300 p-5 text-center text-sm text-muted-foreground">
                       Pas de plan de traitement en cours chez{" "}
                       {cabinet.praticien}.
