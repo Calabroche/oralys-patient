@@ -4,7 +4,8 @@ import { use, useState } from "react";
 import Link from "next/link";
 import { CalendarPlus, Check, ChevronRight, Download, Eye, MapPin, MessageSquare, Phone } from "lucide-react";
 import { Avatar, Badge, Body, Button, Card, Chip, Screen, TopBar, cn } from "@/components/ui";
-import { Odontogramme } from "@/components/odontogramme";
+import { OdontogrammePatient } from "@/components/odontogramme-oralys/OdontogrammePatient";
+import { RDV_POSE_ID, STRUCTURE_ADULTE, actesPrevus, actesRealises, dentsAvecRadio } from "@/lib/odontogramme-demo";
 import { cabinets, devis, documents, euros, fourchette, texteFourchette, type CabinetId } from "@/lib/data";
 import { acompteDemande, useDemo } from "@/lib/store";
 
@@ -16,6 +17,7 @@ export default function PraticienPage({ params }: { params: Promise<{ id: string
   const { state } = useDemo();
   const [vue, setVue] = useState<"odonto" | "radio">("odonto");
   const [onglet, setOnglet] = useState<Onglet>("rdv");
+  const [focusSoin, setFocusSoin] = useState(true);
   const traitant = cabinet.id === "oralpes";
   const docs = documents.filter((d) => d.cabinet === cabinet.id);
   const rdvs = state.rdvs.filter((r) => r.cabinet === cabinet.id);
@@ -72,8 +74,22 @@ export default function PraticienPage({ params }: { params: Promise<{ id: string
               </button>
             ))}
           </div>
+          {vue === "odonto" && traitant && (
+            <div className="mb-2 flex gap-1.5">
+              <Chip active={focusSoin} onClick={() => setFocusSoin(true)}>Mon prochain soin</Chip>
+              <Chip active={!focusSoin} onClick={() => setFocusSoin(false)}>Tout mon dossier</Chip>
+            </div>
+          )}
           {vue === "odonto" ? (
-            <Odontogramme actif={traitant} />
+            <OdontogrammePatient
+              structure={STRUCTURE_ADULTE}
+              realises={traitant ? actesRealises : []}
+              prevus={traitant ? actesPrevus : []}
+              dentsAvecRadio={traitant ? dentsAvecRadio : []}
+              rdvMisEnAvant={traitant && focusSoin ? RDV_POSE_ID : null}
+              dentInitiale={traitant ? 36 : null}
+              lienActePrevu="/devis/couronne-36"
+            />
           ) : (
             <div className="relative flex aspect-[2.2/1] items-end overflow-hidden rounded-lg bg-[radial-gradient(ellipse_at_center,#5c6d84_0%,#172a3a_70%)] p-3">
               <div className="absolute inset-x-6 top-1/2 h-8 -translate-y-1/2 rounded-[50%] border-2 border-white/25" />

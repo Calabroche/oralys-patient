@@ -25,6 +25,10 @@ Données fictives uniquement. L'état de la démo est gardé dans le navigateur 
 - Reste à charge : Assurance maladie exacte (carte Vitale), mutuelle en fourchette tant qu'elle n'a pas répondu.
 - Questions sur le devis : elles vont dans le suivi du devis, pas dans le chat. Le cabinet y répond depuis Administratif.
 
+## Odontogramme
+
+Copié depuis Oralys V8 (`apps/oralys-front/.../patient/components/odontogram`) dans `src/components/odontogramme-oralys/` : même SVG (`public/images/odontogram/oralys_odontogram.svg`), même pipeline de transformations, mêmes couleurs (prévu rose, fait bleu, radio jaune), même mise en avant d'un RDV (le reste passe à 40 %). Seuls les imports ont changé : types GraphQL recopiés dans `data-types.ts`, `teeth-utils.ts` et `tooth-face-labels.ts` recopiés. `OdontogrammePatient.tsx` le fait tourner en lecture seule, avec les données fictives de `src/lib/odontogramme-demo.ts`.
+
 ## Côté cabinet
 
 | Écran | Planète | Ce qu'il montre |

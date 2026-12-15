@@ -83,14 +83,6 @@ export function texteFourchette(f: { min: number; max: number; exact: boolean })
 export const euros = (n: number) =>
   `${n.toLocaleString("fr-FR", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })} €`;
 
-// Odontogramme (numérotation FDI) : dents concernées par le plan de traitement.
-export const arcadeHaut = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28];
-export const arcadeBas = [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38];
-export const dentsPlan: Record<number, { acte: string; etat: "a_faire" | "fait" }> = {
-  36: { acte: "Couronne", etat: "a_faire" },
-  26: { acte: "Soin carie, 12 nov.", etat: "fait" },
-};
-
 // Montants d'acompte qu'un cabinet peut choisir dans ses réglages.
 export const choixAcompte = [0, 50, 100, 200];
 
