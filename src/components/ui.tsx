@@ -8,7 +8,7 @@ import {
   ChevronLeft,
   Home,
   FileText,
-  CalendarDays,
+  Stethoscope,
   MessageSquare,
   Check,
 } from "lucide-react";
@@ -584,8 +584,8 @@ export function Sheet({
 
 const tabs = [
   { href: "/accueil", label: "Accueil", icon: Home },
+  { href: "/cabinet/oralpes", label: "Mon dentiste", icon: Stethoscope },
   { href: "/devis", label: "Devis", icon: FileText },
-  { href: "/rdv", label: "RDV", icon: CalendarDays },
   { href: "/echanges", label: "Échanges", icon: MessageSquare },
 ];
 

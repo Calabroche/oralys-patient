@@ -9,6 +9,7 @@ import {
   ClipboardList,
   Download,
   Eye,
+  Link2,
   MapPin,
   MessageSquare,
   Play,
@@ -20,6 +21,7 @@ import { Avatar, Badge, Card, Chip, Logo, Screen, SectionLabel, cn } from "@/com
 import {
   annuaire,
   cabinets,
+  type CabinetId,
   calculImplant,
   devis,
   devisImplant,
@@ -53,7 +55,12 @@ export default function AccueilPage() {
         return okQuoi && okOu;
       })
     : [];
-  const chercher = (q = quoi, l = ou) => setLancee({ quoi: q, ou: l });
+  const chercher = (q = quoi, l = ou) => {
+    setLancee({ quoi: q, ou: l });
+    setMesPraticiens(false);
+  };
+  // Un clic dans la recherche propose d'abord mes praticiens : c'est là qu'on prend rendez-vous
+  const [mesPraticiens, setMesPraticiens] = useState(false);
 
   // Ce qui attend une action de la patiente
   const aFaire = [
@@ -105,7 +112,7 @@ export default function AccueilPage() {
           >
             <label className="flex h-11 items-center gap-2 rounded-lg bg-white px-3 text-sm text-primary ordi:h-12 ordi:flex-1">
               <Search className="size-4 shrink-0 text-muted-foreground" />
-              <input value={quoi} onChange={(e) => setQuoi(e.target.value)} placeholder="Nom, spécialité, soin…" className="w-full bg-transparent outline-none placeholder:text-slate-400" />
+              <input value={quoi} onChange={(e) => setQuoi(e.target.value)} onFocus={() => !lancee && setMesPraticiens(true)} placeholder="Nom, spécialité, soin…" className="w-full bg-transparent outline-none placeholder:text-slate-400" />
             </label>
             <label className="flex h-11 items-center gap-2 rounded-lg bg-white px-3 text-sm text-primary ordi:h-12 ordi:w-72 ordi:border-l ordi:border-slate-200 ordi:rounded-none">
               <MapPin className="size-4 shrink-0 text-muted-foreground" />
@@ -128,6 +135,65 @@ export default function AccueilPage() {
             ))}
           </div>
         </section>
+
+        {mesPraticiens && !lancee && (
+          <section className="mt-3 rounded-2xl border border-slate-200 bg-white p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-sm font-semibold">Mes praticiens</div>
+                <div className="text-xs text-muted-foreground">Prendre rendez-vous chez un praticien qui vous suit déjà</div>
+              </div>
+              <button onClick={() => setMesPraticiens(false)} aria-label="Fermer" className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-slate-100">
+                <X className="size-4" />
+              </button>
+            </div>
+            <ul className="mt-3 grid gap-2 ordi:grid-cols-2 ordi:gap-3">
+              {(Object.keys(cabinets) as CabinetId[]).map((id) => {
+                const c = cabinets[id];
+                const relie = state.cabinets.includes(id);
+                const fiche = annuaire.find((a) => a.cabinet === id);
+                return (
+                  <li key={id} className={cn("flex flex-col rounded-xl border p-3", relie ? "border-slate-200" : "border-dashed border-slate-300")}>
+                    <div className="flex items-center gap-3">
+                      <Avatar className="size-9 text-xs">{c.initiales}</Avatar>
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-sm font-semibold">{c.praticien}</div>
+                        <div className="truncate text-xs text-muted-foreground">{fiche?.specialite ?? c.sousTitre.split(" · ")[0]}</div>
+                      </div>
+                      {relie && <Badge tone="citron">Mon praticien</Badge>}
+                    </div>
+                    <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
+                      <MapPin className="size-3" /> {c.adresse}
+                    </div>
+                    {relie ? (
+                      <>
+                        <div className="mt-1 text-xs">
+                          Prochaine dispo : <b>{fiche?.dispo ?? "à définir"}</b>
+                        </div>
+                        <div className="mt-3 flex gap-2">
+                          <Link href={`/ecrire?cabinet=${id}&motif=rdv`} className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-3 text-xs font-semibold text-white hover:bg-primary/90">
+                            <CalendarDays className="size-3.5" /> Prendre rendez-vous
+                          </Link>
+                          <Link href={`/cabinet/${id}`} className="inline-flex h-9 items-center justify-center rounded-lg border border-slate-200 px-3 text-xs font-semibold text-primary hover:bg-slate-50">
+                            Mon dossier
+                          </Link>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="mt-1 text-xs text-muted-foreground">Cabinet pas encore relié à votre espace</div>
+                        <Link href="/cabinet/relier" className="mt-3 inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-primary hover:bg-slate-50">
+                          <Link2 className="size-3.5" /> Relier ce cabinet
+                        </Link>
+                      </>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="mt-3 text-xs text-muted-foreground">Un autre praticien ? Cherchez par nom, spécialité ou soin.</p>
+          </section>
+        )}
 
         {lancee && (
           <section className="mt-3 rounded-2xl border border-slate-200 bg-white p-4">
@@ -164,10 +230,10 @@ export default function AccueilPage() {
                         Prochaine dispo : <b>{p.dispo}</b>
                       </div>
                       <Link
-                        href={relie ? `/cabinet/${p.cabinet}` : "/c/oralpes"}
+                        href={relie ? `/ecrire?cabinet=${p.cabinet}&motif=rdv` : "/c/oralpes"}
                         className="mt-3 inline-flex h-9 items-center justify-center rounded-lg bg-primary text-xs font-semibold text-white hover:bg-primary/90"
                       >
-                        {relie ? "Voir mon dossier" : "Prendre rendez-vous"}
+                        Prendre rendez-vous
                       </Link>
                     </li>
                   );
@@ -287,9 +353,16 @@ export default function AccueilPage() {
 
             <SectionLabel action={<Link href="/rdv" className="text-xs font-semibold text-primary">Tout voir</Link>}>Prochains rendez-vous</SectionLabel>
             {state.rdvs.length === 0 ? (
-              <Link href="/ecrire?motif=rdv" className="flex items-center gap-3 rounded-xl border border-dashed border-slate-300 p-4 text-sm text-muted-foreground hover:bg-white">
+              <button
+                onClick={() => {
+                  setLancee(null);
+                  setMesPraticiens(true);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className="flex w-full items-center gap-3 rounded-xl border border-dashed border-slate-300 p-4 text-left text-sm text-muted-foreground hover:bg-white"
+              >
                 <CalendarDays className="size-5" /> Aucun rendez-vous à venir. Demander un rendez-vous
-              </Link>
+              </button>
             ) : (
               <div className="grid gap-2.5 ordi:grid-cols-2 ordi:gap-3">
                 {trierRdvs(state.rdvs).map((r) => (

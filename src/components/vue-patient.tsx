@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, FileText, FolderOpen, Home, Laptop, MessageSquare, Smartphone, Stethoscope, UserRound } from "lucide-react";
+import { FileText, FolderOpen, Home, Laptop, MessageSquare, Smartphone, Stethoscope, UserRound } from "lucide-react";
 import { Avatar, Logo, cn } from "@/components/ui";
 import { patient } from "@/lib/data";
 import { FooterSite } from "@/components/footer-site";
@@ -23,7 +23,6 @@ const nav = [
   { href: "/accueil", label: "Accueil", icon: Home },
   { href: "/cabinet/oralpes", label: "Mon dentiste", icon: Stethoscope },
   { href: "/devis", label: "Devis", icon: FileText },
-  { href: "/rdv", label: "Rendez-vous", icon: CalendarDays },
   { href: "/echanges", label: "Échanges", icon: MessageSquare },
   { href: "/documents", label: "Documents", icon: FolderOpen },
   { href: "/profil", label: "Mon profil", icon: UserRound },
