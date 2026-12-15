@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { devis, fourchette, type CabinetId } from "./data";
+import { devis, fourchette, type CabinetId, type ContratMutuelle } from "./data";
 
 export type DevisStatut = "a_valider" | "en_discussion" | "signe" | "refuse";
 
@@ -50,6 +50,8 @@ export type DemoState = {
   devisStatut: DevisStatut;
   optionId: string;
   mutuelleDeposee: boolean;
+  // Contrat de mutuelle renseigné dans Mon profil (null = pas encore renseigné)
+  mutuelle: ContratMutuelle | null;
   hesitation: { motifs: string[]; note: string; rappel: boolean } | null;
   paiement: { mode: "acompte" | "3x"; montant: number } | null;
   rdvs: Rdv[];
@@ -73,6 +75,7 @@ const initial: DemoState = {
   devisStatut: "a_valider",
   optionId: "zircone",
   mutuelleDeposee: false,
+  mutuelle: null,
   hesitation: null,
   paiement: null,
   rdvs: [],
@@ -143,7 +146,7 @@ export function useDemo() {
 // Acompte réellement demandé : le réglage du cabinet, plafonné au reste à charge.
 export function acompteDemande(s: DemoState) {
   const o = devis.options.find((x) => x.id === s.optionId)!;
-  return Math.min(s.acompteCabinet, fourchette(o, s.mutuelleDeposee).min);
+  return Math.min(s.acompteCabinet, fourchette(o, s.mutuelleDeposee, s.mutuelle).min);
 }
 
 export const maintenant = () =>

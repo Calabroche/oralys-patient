@@ -4,22 +4,32 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import { clsx } from "clsx";
-import { ChevronLeft, Home, FileText, CalendarDays, MessageSquare, Check } from "lucide-react";
+import {
+  ChevronLeft,
+  Home,
+  FileText,
+  CalendarDays,
+  MessageSquare,
+  Check,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 export const cn = clsx;
 
 /* ---------- Boutons (variantes du Button d'Oralys Soins, en taille mobile) ---------- */
 
-type BtnVariant = "primary" | "accent" | "outline" | "secondary" | "ghost" | "destructive-link";
+type BtnVariant =
+  "primary" | "accent" | "outline" | "secondary" | "ghost" | "destructive-link";
 
 const btnBase =
   "inline-flex w-full items-center justify-center gap-2 rounded-lg text-[15px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bleu-profond-300 disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4 [&_svg]:shrink-0";
 
 const btnVariants: Record<BtnVariant, string> = {
   primary: "h-12 bg-primary text-white shadow-sm hover:bg-primary/90",
-  accent: "h-12 bg-vert-citron-200 text-primary shadow-sm hover:bg-vert-citron-300",
-  outline: "h-12 border border-slate-200 bg-white text-primary shadow-sm hover:bg-slate-50",
+  accent:
+    "h-12 bg-vert-citron-200 text-primary shadow-sm hover:bg-vert-citron-300",
+  outline:
+    "h-12 border border-slate-200 bg-white text-primary shadow-sm hover:bg-slate-50",
   secondary: "h-12 bg-slate-100 text-primary hover:bg-slate-200",
   ghost: "h-11 text-primary hover:bg-slate-100",
   "destructive-link": "h-10 text-sm text-red-600 hover:underline",
@@ -31,7 +41,10 @@ export function Button({
   className,
   children,
   ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: BtnVariant; href?: string }) {
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: BtnVariant;
+  href?: string;
+}) {
   const cls = cn(btnBase, btnVariants[variant], className);
   if (href)
     return (
@@ -48,19 +61,41 @@ export function Button({
 
 /* ---------- Mise en page d'un écran ---------- */
 
-export function Screen({ children, className, withNav = false }: { children: React.ReactNode; className?: string; withNav?: boolean }) {
+export function Screen({
+  children,
+  className,
+  withNav = false,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  withNav?: boolean;
+}) {
   return (
-    <div className={cn("relative flex flex-1 flex-col", withNav && "pb-24 ordi:pb-6", className)}>
+    <div
+      className={cn(
+        "relative flex flex-1 flex-col",
+        withNav && "pb-24 ordi:pb-6",
+        className,
+      )}
+    >
       {children}
       {withNav && <BottomNav />}
     </div>
   );
 }
 
-export function TopBar({ back, title, right }: { back?: string | true; title?: string; right?: React.ReactNode }) {
+export function TopBar({
+  back,
+  title,
+  right,
+}: {
+  back?: string | true;
+  title?: string;
+  right?: React.ReactNode;
+}) {
   const router = useRouter();
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-slate-200/70 bg-slate-50/90 px-4 backdrop-blur">
+    <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-slate-200/70 bg-slate-50/90 px-4 backdrop-blur ordi:static ordi:h-auto ordi:border-0 ordi:bg-transparent ordi:px-0 ordi:pt-8 ordi:backdrop-blur-none">
       {back && (
         <button
           aria-label="Retour"
@@ -70,7 +105,9 @@ export function TopBar({ back, title, right }: { back?: string | true; title?: s
           <ChevronLeft className="size-5" />
         </button>
       )}
-      <div className="min-w-0 flex-1 truncate text-[15px] font-semibold">{title}</div>
+      <div className="min-w-0 flex-1 truncate text-[15px] font-semibold ordi:font-heading ordi:text-sm ordi:font-medium ordi:text-muted-foreground">
+        {title}
+      </div>
       {right}
     </header>
   );
@@ -78,28 +115,92 @@ export function TopBar({ back, title, right }: { back?: string | true; title?: s
 
 export function Logo({ className }: { className?: string }) {
   // Logo officiel d'Oralys (même fichier que Soins), hauteur h-7 comme dans l'en-tête de Soins.
-  return <Image src="/images/oralys-logo-text.png" alt="Oralys" width={102} height={28} className={cn("h-7 w-auto shrink-0 self-start object-contain object-left", className)} priority />;
-}
-
-export function Body({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("flex flex-1 flex-col px-4 pt-5 ordi:px-2 ordi:pt-8", className)}>{children}</div>;
-}
-
-export function Footer({ children }: { children: React.ReactNode }) {
-  return <div className="sticky bottom-0 z-10 mt-auto space-y-2 bg-gradient-to-t from-slate-50 via-slate-50 to-slate-50/0 px-4 pt-6 pb-[max(env(safe-area-inset-bottom),1.5rem)] ordi:mx-auto ordi:w-full ordi:max-w-md ordi:pb-8">{children}</div>;
-}
-
-export function Title({ children, sub, eyebrow }: { children: React.ReactNode; sub?: React.ReactNode; eyebrow?: React.ReactNode }) {
   return (
-    <div className="mb-5">
-      {eyebrow && <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{eyebrow}</div>}
-      <h1 className="text-heading-xl">{children}</h1>
-      {sub && <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{sub}</p>}
+    <Image
+      src="/images/oralys-logo-text.png"
+      alt="Oralys"
+      width={102}
+      height={28}
+      className={cn(
+        "h-7 w-auto shrink-0 self-start object-contain object-left",
+        className,
+      )}
+      priority
+    />
+  );
+}
+
+export function Body({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex flex-1 flex-col px-4 pt-5 ordi:w-full ordi:max-w-2xl ordi:flex-none ordi:px-0 ordi:pt-6",
+        className,
+      )}
+    >
+      {children}
     </div>
   );
 }
 
-export function SectionLabel({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
+export function Footer({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "sticky bottom-0 z-10 mt-auto space-y-2 bg-gradient-to-t from-slate-50 via-slate-50 to-slate-50/0 px-4 pt-6 pb-[max(env(safe-area-inset-bottom),1.5rem)] ordi:static ordi:mt-8 ordi:flex ordi:w-full ordi:max-w-2xl ordi:flex-row-reverse ordi:justify-start ordi:gap-3 ordi:space-y-0 ordi:bg-none ordi:px-0 ordi:pb-0 ordi:pt-0 ordi:[&>*]:w-auto ordi:[&>*]:px-6",
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function Title({
+  children,
+  sub,
+  eyebrow,
+}: {
+  children: React.ReactNode;
+  sub?: React.ReactNode;
+  eyebrow?: React.ReactNode;
+}) {
+  return (
+    <div className="mb-5">
+      {eyebrow && (
+        <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          {eyebrow}
+        </div>
+      )}
+      <h1 className="text-heading-xl ordi:text-3xl">{children}</h1>
+      {sub && (
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          {sub}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function SectionLabel({
+  children,
+  action,
+}: {
+  children: React.ReactNode;
+  action?: React.ReactNode;
+}) {
   return (
     <div className="mb-2 mt-6 flex items-center justify-between">
       <h2 className="text-heading-md">{children}</h2>
@@ -116,9 +217,11 @@ export function Card({
   href,
   onClick,
   selected,
+  id,
 }: {
   children: React.ReactNode;
   className?: string;
+  id?: string;
   href?: string;
   onClick?: () => void;
   selected?: boolean;
@@ -141,10 +244,15 @@ export function Card({
         {children}
       </button>
     );
-  return <div className={cls}>{children}</div>;
+  return (
+    <div id={id} className={cls}>
+      {children}
+    </div>
+  );
 }
 
-type Tone = "citron" | "glacier" | "rose" | "mauve" | "slate" | "primary" | "oralink";
+type Tone =
+  "citron" | "glacier" | "rose" | "mauve" | "slate" | "primary" | "oralink";
 const tones: Record<Tone, string> = {
   citron: "bg-vert-citron-100 text-vert-citron-800",
   glacier: "bg-bleu-glacier-100 text-bleu-glacier-800",
@@ -155,15 +263,39 @@ const tones: Record<Tone, string> = {
   oralink: "bg-oralink-100 text-oralink-700",
 };
 
-export function Badge({ tone = "slate", children, className }: { tone?: Tone; children: React.ReactNode; className?: string }) {
+export function Badge({
+  tone = "slate",
+  children,
+  className,
+}: {
+  tone?: Tone;
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <span className={cn("inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-semibold", tones[tone], className)}>
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-semibold",
+        tones[tone],
+        className,
+      )}
+    >
       {children}
     </span>
   );
 }
 
-export function Chip({ active, children, onClick, dashed }: { active?: boolean; children: React.ReactNode; onClick?: () => void; dashed?: boolean }) {
+export function Chip({
+  active,
+  children,
+  onClick,
+  dashed,
+}: {
+  active?: boolean;
+  children: React.ReactNode;
+  onClick?: () => void;
+  dashed?: boolean;
+}) {
   return (
     <button
       type="button"
@@ -182,7 +314,17 @@ export function Chip({ active, children, onClick, dashed }: { active?: boolean; 
   );
 }
 
-export function Toggle({ checked, onChange, label, hint }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
+export function Toggle({
+  checked,
+  onChange,
+  label,
+  hint,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  label: string;
+  hint?: string;
+}) {
   return (
     <button
       type="button"
@@ -193,22 +335,48 @@ export function Toggle({ checked, onChange, label, hint }: { checked: boolean; o
     >
       <span>
         <span className="block text-sm font-semibold">{label}</span>
-        {hint && <span className="block text-xs text-muted-foreground">{hint}</span>}
+        {hint && (
+          <span className="block text-xs text-muted-foreground">{hint}</span>
+        )}
       </span>
-      <span className={cn("relative h-6 w-11 shrink-0 rounded-full transition-colors", checked ? "bg-primary" : "bg-slate-200")}>
-        <span className={cn("absolute top-1 size-4 rounded-full bg-white transition-all", checked ? "left-6 bg-vert-citron-200" : "left-1")} />
+      <span
+        className={cn(
+          "relative h-6 w-11 shrink-0 rounded-full transition-colors",
+          checked ? "bg-primary" : "bg-slate-200",
+        )}
+      >
+        <span
+          className={cn(
+            "absolute top-1 size-4 rounded-full bg-white transition-all",
+            checked ? "left-6 bg-vert-citron-200" : "left-1",
+          )}
+        />
       </span>
     </button>
   );
 }
 
-export function Checkbox({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: React.ReactNode }) {
+export function Checkbox({
+  checked,
+  onChange,
+  children,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  children: React.ReactNode;
+}) {
   return (
-    <button type="button" onClick={() => onChange(!checked)} className="flex w-full items-start gap-3 text-left text-sm leading-relaxed">
+    <button
+      type="button"
+      onClick={() => onChange(!checked)}
+      className="flex w-full items-start gap-3 text-left text-sm leading-relaxed"
+    >
       <span
         className={cn(
           "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-sm border transition-colors",
-          checked ? "border-primary bg-primary text-vert-citron-200" : "border-slate-300 bg-white",
+          checked
+            ? "border-primary bg-primary text-vert-citron-200"
+            : "border-slate-300 bg-white",
         )}
       >
         {checked && <Check className="size-3.5" strokeWidth={3} />}
@@ -218,9 +386,22 @@ export function Checkbox({ checked, onChange, children }: { checked: boolean; on
   );
 }
 
-export function Notice({ tone = "slate", icon, children }: { tone?: Tone; icon?: React.ReactNode; children: React.ReactNode }) {
+export function Notice({
+  tone = "slate",
+  icon,
+  children,
+}: {
+  tone?: Tone;
+  icon?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   return (
-    <div className={cn("flex gap-2.5 rounded-lg p-3 text-[13px] leading-relaxed", tones[tone])}>
+    <div
+      className={cn(
+        "flex gap-2.5 rounded-lg p-3 text-[13px] leading-relaxed",
+        tones[tone],
+      )}
+    >
       {icon && <span className="mt-0.5 shrink-0 [&_svg]:size-4">{icon}</span>}
       <div>{children}</div>
     </div>
@@ -232,7 +413,13 @@ export function Steps({ current, total }: { current: number; total: number }) {
     <div className="flex items-center gap-2">
       <div className="flex flex-1 gap-1.5">
         {Array.from({ length: total }).map((_, i) => (
-          <div key={i} className={cn("h-1.5 flex-1 rounded-full", i < current ? "bg-primary" : "bg-slate-200")} />
+          <div
+            key={i}
+            className={cn(
+              "h-1.5 flex-1 rounded-full",
+              i < current ? "bg-primary" : "bg-slate-200",
+            )}
+          />
         ))}
       </div>
       <span className="text-xs font-semibold text-muted-foreground">
@@ -242,12 +429,22 @@ export function Steps({ current, total }: { current: number; total: number }) {
   );
 }
 
-export function Field({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
+export function Field({
+  label,
+  children,
+  hint,
+}: {
+  label: string;
+  children: React.ReactNode;
+  hint?: string;
+}) {
   return (
     <label className="block">
       <span className="mb-1.5 block text-sm font-medium">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-xs text-muted-foreground">{hint}</span>}
+      {hint && (
+        <span className="mt-1 block text-xs text-muted-foreground">{hint}</span>
+      )}
     </label>
   );
 }
@@ -255,9 +452,20 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 export const inputCls =
   "h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-[15px] shadow-sm outline-none placeholder:text-slate-400 focus:border-bleu-profond-400 focus:ring-2 focus:ring-bleu-profond-100";
 
-export function Avatar({ children, className }: { children: React.ReactNode; className?: string }) {
+export function Avatar({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-full bg-bleu-profond-100 text-sm font-semibold text-primary", className)}>
+    <span
+      className={cn(
+        "flex size-10 shrink-0 items-center justify-center rounded-full bg-bleu-profond-100 text-sm font-semibold text-primary",
+        className,
+      )}
+    >
       {children}
     </span>
   );
@@ -273,7 +481,13 @@ export function SuccessMark() {
 
 /* ---------- Code à 6 chiffres (SMS) ---------- */
 
-export function OtpInput({ onComplete, autoFill }: { onComplete: (code: string) => void; autoFill?: string }) {
+export function OtpInput({
+  onComplete,
+  autoFill,
+}: {
+  onComplete: (code: string) => void;
+  autoFill?: string;
+}) {
   const [digits, setDigits] = useState<string[]>(Array(6).fill(""));
   const refs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -313,7 +527,8 @@ export function OtpInput({ onComplete, autoFill }: { onComplete: (code: string) 
             value={d}
             onChange={(e) => set(i, e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Backspace" && !d && i > 0) refs.current[i - 1]?.focus();
+              if (e.key === "Backspace" && !d && i > 0)
+                refs.current[i - 1]?.focus();
             }}
             className={cn(
               "h-14 w-full min-w-0 rounded-lg border bg-white text-center text-2xl font-semibold shadow-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-bleu-profond-100",
@@ -323,7 +538,11 @@ export function OtpInput({ onComplete, autoFill }: { onComplete: (code: string) 
         ))}
       </div>
       {autoFill && (
-        <button type="button" onClick={() => set(0, autoFill)} className="text-sm font-medium text-bleu-profond-600 hover:underline">
+        <button
+          type="button"
+          onClick={() => set(0, autoFill)}
+          className="text-sm font-medium text-bleu-profond-600 hover:underline"
+        >
           Démo : remplir le code reçu par SMS
         </button>
       )}
@@ -333,13 +552,27 @@ export function OtpInput({ onComplete, autoFill }: { onComplete: (code: string) 
 
 /* ---------- Feuille du bas ---------- */
 
-export function Sheet({ open, onClose, children, title }: { open: boolean; onClose: () => void; children: React.ReactNode; title?: string }) {
+export function Sheet({
+  open,
+  onClose,
+  children,
+  title,
+}: {
+  open: boolean;
+  onClose: () => void;
+  children: React.ReactNode;
+  title?: string;
+}) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center">
-      <button aria-label="Fermer" className="absolute inset-0 bg-primary/40" onClick={onClose} />
-      <div className="animate-sheet-up relative w-full max-w-[440px] rounded-t-3xl bg-white px-5 pb-8 pt-3 shadow-floating">
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-slate-200" />
+    <div className="fixed inset-0 z-50 flex items-end justify-center ordi:items-center">
+      <button
+        aria-label="Fermer"
+        className="absolute inset-0 bg-primary/40"
+        onClick={onClose}
+      />
+      <div className="animate-sheet-up relative w-full max-w-[440px] rounded-t-3xl bg-white px-5 pb-8 pt-3 shadow-floating ordi:max-w-lg ordi:rounded-2xl ordi:p-6">
+        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-slate-200 ordi:hidden" />
         {title && <div className="text-heading-lg mb-4">{title}</div>}
         {children}
       </div>
@@ -364,11 +597,22 @@ export function BottomNav() {
         {tabs.map(({ href, label, icon: Icon }) => {
           const active = path === href || path.startsWith(href + "/");
           return (
-            <Link key={href} href={href} className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium">
-              <span className={cn("flex h-7 w-12 items-center justify-center rounded-full transition-colors", active ? "bg-vert-citron-200 text-primary" : "text-slate-400")}>
+            <Link
+              key={href}
+              href={href}
+              className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium"
+            >
+              <span
+                className={cn(
+                  "flex h-7 w-12 items-center justify-center rounded-full transition-colors",
+                  active ? "bg-vert-citron-200 text-primary" : "text-slate-400",
+                )}
+              >
                 <Icon className="size-[18px]" />
               </span>
-              <span className={active ? "text-primary" : "text-slate-500"}>{label}</span>
+              <span className={active ? "text-primary" : "text-slate-500"}>
+                {label}
+              </span>
             </Link>
           );
         })}

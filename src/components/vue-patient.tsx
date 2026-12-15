@@ -51,7 +51,7 @@ export function PatientFrame({ children }: { children: React.ReactNode }) {
         {vue === "mobile" ? (
           <div className="mx-auto flex min-h-dvh w-full max-w-[440px] flex-col bg-slate-50 sm:shadow-floating">{children}</div>
         ) : espace ? (
-          <div className="flex min-h-dvh bg-slate-100">
+          <div className="flex min-h-dvh bg-slate-50">
             <aside className="sticky top-0 flex h-dvh w-60 shrink-0 flex-col border-r border-slate-200 bg-white px-4 py-5">
               <Logo />
               <nav className="mt-8 space-y-1">
@@ -82,12 +82,12 @@ export function PatientFrame({ children }: { children: React.ReactNode }) {
               </div>
             </aside>
             <main className="min-w-0 flex-1">
-              {pleineLargeur ? children : <div className="mx-auto flex min-h-dvh w-full max-w-[1040px] flex-col bg-slate-50 px-4 xl:px-8">{children}</div>}
+              {pleineLargeur ? children : <div className="mx-auto flex min-h-dvh w-full max-w-[1180px] flex-col px-10 pb-12">{children}</div>}
             </main>
           </div>
         ) : (
-          <div className="flex min-h-dvh justify-center bg-slate-100 py-10">
-            <div className="flex w-full max-w-[560px] flex-col overflow-hidden rounded-2xl bg-slate-50 shadow-floating">{children}</div>
+          <div className="flex min-h-dvh justify-center bg-slate-50 py-12">
+            <div className="flex w-full max-w-[520px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">{children}</div>
           </div>
         )}
         <BasculeVue />

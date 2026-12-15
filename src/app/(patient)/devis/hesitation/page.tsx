@@ -2,7 +2,17 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Body, Button, Chip, Footer, Sheet, SuccessMark, Title, Toggle, TopBar } from "@/components/ui";
+import {
+  Body,
+  Button,
+  Chip,
+  Footer,
+  Sheet,
+  SuccessMark,
+  Title,
+  Toggle,
+  TopBar,
+} from "@/components/ui";
 import { motifsHesitation } from "@/lib/data";
 import { maintenant, useDemo } from "@/lib/store";
 
@@ -14,7 +24,8 @@ export default function HesitationPage() {
   const [rappel, setRappel] = useState(true);
   const [envoye, setEnvoye] = useState<null | "discussion" | "refus">(null);
 
-  const toggle = (m: string) => setMotifs((x) => (x.includes(m) ? x.filter((y) => y !== m) : [...x, m]));
+  const toggle = (m: string) =>
+    setMotifs((x) => (x.includes(m) ? x.filter((y) => y !== m) : [...x, m]));
 
   function envoyer(refus: boolean) {
     update((s) => ({
@@ -37,7 +48,9 @@ export default function HesitationPage() {
     <main className="flex flex-1 flex-col">
       <TopBar back="/devis/reste-a-charge" />
       <Body>
-        <Title sub="Le cabinet verra votre réponse. Rien n'est définitif.">Qu&apos;est-ce qui vous retient ?</Title>
+        <Title sub="Le cabinet verra votre réponse. Rien n'est définitif.">
+          Qu&apos;est-ce qui vous retient ?
+        </Title>
         <div className="flex flex-wrap gap-2">
           {motifsHesitation.map((m) => (
             <Chip key={m} active={motifs.includes(m)} onClick={() => toggle(m)}>
@@ -52,7 +65,12 @@ export default function HesitationPage() {
           className="mt-5 h-24 w-full resize-none rounded-xl border border-slate-200 bg-white p-4 text-sm shadow-sm outline-none placeholder:text-slate-400 focus:border-bleu-profond-400 focus:ring-2 focus:ring-bleu-profond-100"
         />
         <div className="mt-3">
-          <Toggle checked={rappel} onChange={setRappel} label="Être rappelé(e)" hint="Le secrétariat vous appelle sous 48 h" />
+          <Toggle
+            checked={rappel}
+            onChange={setRappel}
+            label="Être rappelé(e)"
+            hint="Le secrétariat vous appelle sous 48 h"
+          />
         </div>
       </Body>
       <Footer>
@@ -65,7 +83,9 @@ export default function HesitationPage() {
       <Sheet open={envoye !== null} onClose={() => router.push("/accueil")}>
         <div className="text-center">
           <SuccessMark />
-          <div className="text-heading-lg mt-4">{envoye === "refus" ? "Réponse envoyée" : "C'est noté"}</div>
+          <div className="text-heading-lg mt-4">
+            {envoye === "refus" ? "Réponse envoyée" : "C'est noté"}
+          </div>
           <p className="mt-2 text-sm text-muted-foreground">
             {envoye === "refus"
               ? "Oralpes a reçu votre refus et son motif. Vous pourrez toujours en reparler avec le cabinet."

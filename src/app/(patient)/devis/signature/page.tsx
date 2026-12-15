@@ -3,7 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Lock, Eraser } from "lucide-react";
-import { Body, Button, Checkbox, Footer, OtpInput, Sheet, Steps, TopBar } from "@/components/ui";
+import {
+  Body,
+  Button,
+  Checkbox,
+  Footer,
+  OtpInput,
+  Sheet,
+  Steps,
+  TopBar,
+} from "@/components/ui";
 import { devis, euros, patient } from "@/lib/data";
 import { acompteDemande, maintenant, useDemo } from "@/lib/store";
 
@@ -55,7 +64,9 @@ function SignaturePad({ onChange }: { onChange: (signed: boolean) => void }) {
         onPointerUp={() => (drawing.current = false)}
       />
       <span className="pointer-events-none absolute bottom-3 left-4 text-[11px] text-slate-400">
-        {empty ? "Signez ici avec le doigt" : `Signé · ${patient.prenom} ${patient.nom}`}
+        {empty
+          ? "Signez ici avec le doigt"
+          : `Signé · ${patient.prenom} ${patient.nom}`}
       </span>
       {!empty && (
         <button
@@ -88,7 +99,12 @@ export default function SignaturePage() {
       devisStatut: "signe",
       messages: [
         ...s.messages,
-        { id: `s${Date.now()}`, de: "patient", texte: `Devis signé : ${o.libelle} (${euros(o.prix)})`, heure: maintenant() },
+        {
+          id: `s${Date.now()}`,
+          de: "patient",
+          texte: `Devis signé : ${o.libelle} (${euros(o.prix)})`,
+          heure: maintenant(),
+        },
       ],
     }));
     router.push("/devis/confirmation");
@@ -96,7 +112,14 @@ export default function SignaturePage() {
 
   return (
     <main className="flex flex-1 flex-col">
-      <TopBar back="/devis/reste-a-charge" right={<div className="w-28"><Steps current={1} total={acompteDemande(state) > 0 ? 3 : 2} /></div>} />
+      <TopBar
+        back="/devis/reste-a-charge"
+        right={
+          <div className="w-28">
+            <Steps current={1} total={acompteDemande(state) > 0 ? 3 : 2} />
+          </div>
+        }
+      />
       <Body>
         <h1 className="text-heading-xl">Signer votre devis</h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -114,7 +137,8 @@ export default function SignaturePage() {
           <SignaturePad onChange={setSigned} />
         </div>
         <p className="mt-3 flex items-start gap-1.5 text-xs text-muted-foreground">
-          <Lock className="mt-0.5 size-3.5 shrink-0" /> Signature électronique eIDAS. Copie signée archivée et envoyée par mail.
+          <Lock className="mt-0.5 size-3.5 shrink-0" /> Signature électronique
+          eIDAS. Copie signée archivée et envoyée par mail.
         </p>
       </Body>
       <Footer>
@@ -123,9 +147,18 @@ export default function SignaturePage() {
         </Button>
       </Footer>
 
-      <Sheet open={otp} onClose={() => setOtp(false)} title="Confirmez votre signature">
-        <p className="-mt-2 mb-5 text-sm text-muted-foreground">Code envoyé au {patient.telephoneMasque}.</p>
-        <OtpInput onComplete={() => setTimeout(signer, 300)} autoFill="203614" />
+      <Sheet
+        open={otp}
+        onClose={() => setOtp(false)}
+        title="Confirmez votre signature"
+      >
+        <p className="-mt-2 mb-5 text-sm text-muted-foreground">
+          Code envoyé au {patient.telephoneMasque}.
+        </p>
+        <OtpInput
+          onComplete={() => setTimeout(signer, 300)}
+          autoFill="203614"
+        />
       </Sheet>
     </main>
   );

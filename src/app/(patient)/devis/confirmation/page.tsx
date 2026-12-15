@@ -31,7 +31,9 @@ export default function ConfirmationPage() {
         ...s.rdvs.filter((r) => r.id !== "pose"),
       ],
     }));
-    router.push(acompte > 0 && !state.paiement ? "/devis/acompte" : "/traitement");
+    router.push(
+      acompte > 0 && !state.paiement ? "/devis/acompte" : "/traitement",
+    );
   }
 
   return (
@@ -45,7 +47,9 @@ export default function ConfirmationPage() {
             <Check className="size-7" strokeWidth={2.5} />
           </span>
           <div>
-            <div className="text-heading-xl">C&apos;est signé, {patient.prenom}.</div>
+            <div className="text-heading-xl">
+              C&apos;est signé, {patient.prenom}.
+            </div>
             <div className="text-sm text-bleu-profond-200">
               Copie signée envoyée par mail
             </div>
@@ -57,7 +61,13 @@ export default function ConfirmationPage() {
         <div className="text-heading-lg">Planifiez la pose</div>
         <div className="mt-0.5 text-xs text-muted-foreground">
           Délai de réflexion respecté : à partir du 16 déc.
-          {acompte > 0 && !state.paiement && <> Oralpes demande ensuite un acompte de {euros(acompte)} pour confirmer le rendez-vous.</>}
+          {acompte > 0 && !state.paiement && (
+            <>
+              {" "}
+              Oralpes demande ensuite un acompte de {euros(acompte)} pour
+              confirmer le rendez-vous.
+            </>
+          )}
         </div>
 
         <div className="mt-4 grid grid-cols-4 gap-2 text-center">
@@ -67,10 +77,21 @@ export default function ConfirmationPage() {
               onClick={() => setJour(d.id)}
               className={cn(
                 "rounded-lg border py-2.5 transition-colors",
-                jour === d.id ? "border-primary bg-primary text-white" : "border-slate-200 bg-white",
+                jour === d.id
+                  ? "border-primary bg-primary text-white"
+                  : "border-slate-200 bg-white",
               )}
             >
-              <div className={cn("text-[11px]", jour === d.id ? "text-bleu-profond-200" : "text-muted-foreground")}>{d.court}</div>
+              <div
+                className={cn(
+                  "text-[11px]",
+                  jour === d.id
+                    ? "text-bleu-profond-200"
+                    : "text-muted-foreground",
+                )}
+              >
+                {d.court}
+              </div>
               <div className="text-lg font-semibold">{d.num}</div>
             </button>
           ))}
@@ -82,7 +103,9 @@ export default function ConfirmationPage() {
               onClick={() => setHeure(h)}
               className={cn(
                 "rounded-lg border py-2.5 transition-colors",
-                heure === h ? "border-vert-citron-400 bg-vert-citron-200 text-primary" : "border-slate-200 bg-white",
+                heure === h
+                  ? "border-vert-citron-400 bg-vert-citron-200 text-primary"
+                  : "border-slate-200 bg-white",
               )}
             >
               {h}
@@ -98,7 +121,9 @@ export default function ConfirmationPage() {
         <div className="-mx-4 mt-auto">
           <Footer>
             <Button onClick={confirmer}>
-              {acompte > 0 && !state.paiement ? `Réserver ${j.long} à ${heure}` : `Confirmer ${j.long} à ${heure}`}
+              {acompte > 0 && !state.paiement
+                ? `Réserver ${j.long} à ${heure}`
+                : `Confirmer ${j.long} à ${heure}`}
             </Button>
             <Button variant="ghost" href="/accueil">
               Plus tard

@@ -3,7 +3,18 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ShieldCheck } from "lucide-react";
-import { Body, Button, Field, Footer, Notice, Title, Toggle, TopBar, inputCls, cn } from "@/components/ui";
+import {
+  Body,
+  Button,
+  Field,
+  Footer,
+  Notice,
+  Title,
+  Toggle,
+  TopBar,
+  inputCls,
+  cn,
+} from "@/components/ui";
 import { patient } from "@/lib/data";
 import { useDemo } from "@/lib/store";
 
@@ -30,13 +41,24 @@ export default function ActiverPage() {
     <main className="flex flex-1 flex-col">
       <TopBar back={true} title="Après le code SMS" />
       <Body>
-        <Title sub="Votre identité est déjà vérifiée par Oralpes. Choisissez vos identifiants.">Sécurisez votre espace</Title>
+        <Title sub="Votre identité est déjà vérifiée par Oralpes. Choisissez vos identifiants.">
+          Sécurisez votre espace
+        </Title>
         <Notice tone="citron" icon={<ShieldCheck />}>
-          Dossier relié : <b>{patient.prenom} {patient.nom}</b> · Oralpes (INS)
+          Dossier relié :{" "}
+          <b>
+            {patient.prenom} {patient.nom}
+          </b>{" "}
+          · Oralpes (INS)
         </Notice>
         <div className="mt-5 space-y-4">
           <Field label="E-mail" hint="Pré-rempli par le cabinet">
-            <input className={inputCls} defaultValue={patient.email} type="email" autoComplete="email" />
+            <input
+              className={inputCls}
+              defaultValue={patient.email}
+              type="email"
+              autoComplete="email"
+            />
           </Field>
           <Field label="Mot de passe">
             <input
@@ -54,14 +76,21 @@ export default function ActiverPage() {
                 key={r.label}
                 className={cn(
                   "inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium",
-                  r.ok ? "bg-vert-citron-100 text-vert-citron-800" : "bg-slate-100 text-slate-500",
+                  r.ok
+                    ? "bg-vert-citron-100 text-vert-citron-800"
+                    : "bg-slate-100 text-slate-500",
                 )}
               >
                 {r.ok && <Check className="size-3" />} {r.label}
               </span>
             ))}
           </div>
-          <Toggle checked={faceId} onChange={setFaceId} label="Activer Face ID" hint="Pour vos prochaines connexions" />
+          <Toggle
+            checked={faceId}
+            onChange={setFaceId}
+            label="Activer Face ID"
+            hint="Pour vos prochaines connexions"
+          />
         </div>
       </Body>
       <Footer>
@@ -69,7 +98,10 @@ export default function ActiverPage() {
           Activer mon espace
         </Button>
         {!valide && (
-          <button onClick={() => setMdp("Oralys-demo-2026!")} className="w-full text-center text-sm font-medium text-bleu-profond-600">
+          <button
+            onClick={() => setMdp("Oralys-demo-2026!")}
+            className="w-full text-center text-sm font-medium text-bleu-profond-600"
+          >
             Démo : proposer un mot de passe
           </button>
         )}

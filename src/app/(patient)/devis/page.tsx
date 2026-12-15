@@ -22,19 +22,25 @@ export default function DevisListPage() {
         <Card href="/devis/couronne-36">
           <div className="flex items-start justify-between">
             {statutBadge[state.devisStatut]}
-            <span className="text-xs text-muted-foreground">Oralpes · {devis.dateConsultation}</span>
+            <span className="text-xs text-muted-foreground">
+              Oralpes · {devis.dateConsultation}
+            </span>
           </div>
           <div className="mt-2 flex items-center justify-between">
             <div>
               <div className="text-[15px] font-semibold">{devis.titre}</div>
               <div className="text-xs text-muted-foreground">
-                {state.devisStatut === "signe" ? `${option.libelle} · ${euros(option.prix)}` : `3 options · à valider avant le ${devis.echeance}`}
+                {state.devisStatut === "signe"
+                  ? `${option.libelle} · ${euros(option.prix)}`
+                  : `3 options · à valider avant le ${devis.echeance}`}
               </div>
             </div>
             <ChevronRight className="size-4 text-slate-400" />
           </div>
         </Card>
-        <p className="mt-6 text-center text-xs text-muted-foreground">Les devis de tous vos cabinets reliés apparaissent ici.</p>
+        <p className="mt-6 text-center text-xs text-muted-foreground">
+          Les devis de tous vos cabinets reliés apparaissent ici.
+        </p>
       </Body>
     </Screen>
   );

@@ -62,15 +62,55 @@ export const devis = {
   ] satisfies OptionDevis[],
 };
 
+// ---------- Carte Vitale et mutuelle (renseignées dans Mon profil) ----------
+
+// Base de remboursement de la Sécurité sociale (BR) d'une couronne : 120 €.
+// L'Assurance maladie rembourse 60 % de la BR en prothèse (72 €), 70 % en soins courants.
+export const BR_COURONNE = 120;
+export const carteVitale = {
+  titulaire: "Claire Lambert",
+  numero: "2 84 07 38 185 042 ••",
+  regime: "Régime général",
+  caisse: "CPAM de l'Isère",
+  miseAJour: "lue au cabinet le 2 déc.",
+  taux: [
+    { acte: "Soins (carie, détartrage, dévitalisation)", taux: 70 },
+    { acte: "Prothèses (couronne, bridge)", taux: 60 },
+    { acte: "Radios", taux: 70 },
+  ],
+};
+
+export type ContratMutuelle = { organisme: string; formule: string; niveau: number; adherent?: string };
+export const organismesMutuelle = ["Harmonie Mutuelle", "MGEN", "Malakoff Humanis", "AXA", "Alan", "Autre mutuelle"];
+// Niveau de garantie en prothèse dentaire, exprimé en % de la BR (Sécu comprise), comme sur les tableaux de garanties
+export const formulesMutuelle = [
+  { id: "essentiel", libelle: "Essentiel", niveau: 125, detail: "125 % de la BR" },
+  { id: "confort", libelle: "Confort", niveau: 200, detail: "200 % de la BR" },
+  { id: "renfort", libelle: "Renfort", niveau: 300, detail: "300 % de la BR" },
+  { id: "premium", libelle: "Premium", niveau: 400, detail: "400 % de la BR" },
+];
+
+// Ce que la mutuelle rembourse sur une option, d'après le niveau du contrat.
+// 100 % Santé : la mutuelle complète toujours jusqu'au prix (reste à charge 0 €).
+export function mutuelleSelonContrat(o: OptionDevis, c: ContratMutuelle) {
+  if (o.panier === "100 % Santé") return o.prix - o.assuranceMaladie;
+  return Math.max(0, Math.min(o.prix - o.assuranceMaladie, Math.round((c.niveau / 100) * BR_COURONNE) - o.assuranceMaladie));
+}
+
 export function resteACharge(o: OptionDevis) {
   return o.prix - o.assuranceMaladie - o.mutuelle;
 }
 
 // L'Assurance maladie est connue tout de suite (carte Vitale). La mutuelle, non :
 // tant qu'elle n'a pas répondu, on affiche une fourchette de reste à charge.
-export function fourchette(o: OptionDevis, mutuelleConnue: boolean) {
+// Avec un contrat renseigné dans le profil, on calcule le montant au lieu d'afficher une fourchette.
+export function fourchette(o: OptionDevis, mutuelleConnue: boolean, contrat?: ContratMutuelle | null) {
   if (mutuelleConnue || o.mutuelleMin === o.mutuelleMax) {
     const r = resteACharge(o);
+    return { min: r, max: r, exact: true };
+  }
+  if (contrat) {
+    const r = o.prix - o.assuranceMaladie - mutuelleSelonContrat(o, contrat);
     return { min: r, max: r, exact: true };
   }
   return { min: o.prix - o.assuranceMaladie - o.mutuelleMax, max: o.prix - o.assuranceMaladie - o.mutuelleMin, exact: false };

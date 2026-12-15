@@ -2,27 +2,58 @@
 
 import { Check, Upload } from "lucide-react";
 import { Body, Button, Card, Footer, TopBar } from "@/components/ui";
-import { devis, euros, fourchette, texteFourchette } from "@/lib/data";
+import Link from "next/link";
+import {
+  devis,
+  euros,
+  fourchette,
+  mutuelleSelonContrat,
+  texteFourchette,
+} from "@/lib/data";
 import { useDemo } from "@/lib/store";
 
 export default function ResteAChargePage() {
   const { state, update } = useDemo();
   const o = devis.options.find((x) => x.id === state.optionId)!;
-  const f = fourchette(o, state.mutuelleDeposee);
-  const mutMin = state.mutuelleDeposee ? o.mutuelle : o.mutuelleMin;
-  const mutMax = state.mutuelleDeposee ? o.mutuelle : o.mutuelleMax;
+  const f = fourchette(o, state.mutuelleDeposee, state.mutuelle);
+  const parContrat =
+    !state.mutuelleDeposee && state.mutuelle
+      ? mutuelleSelonContrat(o, state.mutuelle)
+      : null;
+  const mutMin = state.mutuelleDeposee
+    ? o.mutuelle
+    : (parContrat ?? o.mutuelleMin);
+  const mutMax = state.mutuelleDeposee
+    ? o.mutuelle
+    : (parContrat ?? o.mutuelleMax);
   const pct = (n: number) => `${Math.round((n / o.prix) * 100)}%`;
 
   return (
     <main className="flex flex-1 flex-col">
       <TopBar back="/devis/couronne-36" title={o.libelle} />
       <Body>
-        <div className="text-sm font-medium text-muted-foreground">Ce que vous payez vraiment</div>
+        <div className="text-sm font-medium text-muted-foreground">
+          Ce que vous payez vraiment
+        </div>
         <div className="mt-1 flex items-end gap-2">
-          <span className={f.exact ? "font-heading text-5xl font-semibold tracking-tight" : "font-heading text-4xl font-semibold tracking-tight"}>
+          <span
+            className={
+              f.exact
+                ? "font-heading text-5xl font-semibold tracking-tight"
+                : "font-heading text-4xl font-semibold tracking-tight"
+            }
+          >
             {texteFourchette(f)}
           </span>
-          <span className="mb-1.5 text-sm text-muted-foreground">{f.exact ? (state.mutuelleDeposee ? "confirmé" : "") : "selon votre mutuelle"}</span>
+          <span className="mb-1.5 text-sm text-muted-foreground">
+            {f.exact
+              ? state.mutuelleDeposee
+                ? "confirmé"
+                : state.mutuelle && o.panier !== "100 % Santé"
+                  ? "selon votre contrat"
+                  : ""
+              : "selon votre mutuelle"}
+          </span>
         </div>
 
         <Card className="mt-5 space-y-2.5 text-sm">
@@ -33,7 +64,9 @@ export default function ResteAChargePage() {
           <div className="flex justify-between text-bleu-profond-600">
             <span>
               Assurance maladie
-              <span className="block text-[11px] text-muted-foreground">Connue tout de suite grâce à la carte Vitale</span>
+              <span className="block text-[11px] text-muted-foreground">
+                Connue tout de suite grâce à la carte Vitale
+              </span>
             </span>
             <b>− {euros(o.assuranceMaladie)}</b>
           </div>
@@ -41,14 +74,41 @@ export default function ResteAChargePage() {
             <span>
               Ma mutuelle
               <span className="block text-[11px] text-muted-foreground">
-                {state.mutuelleDeposee ? "Confirmée par sa réponse" : mutMin === mutMax ? "Prise en charge 100 % Santé" : "Estimation entre le minimum et le maximum"}
+                {state.mutuelleDeposee ? (
+                  "Confirmée par sa réponse"
+                ) : o.panier === "100 % Santé" ? (
+                  "Prise en charge 100 % Santé"
+                ) : state.mutuelle ? (
+                  `${state.mutuelle.organisme} · ${state.mutuelle.formule}, calculé d'après votre contrat`
+                ) : (
+                  <>
+                    Estimation entre le minimum et le maximum.{" "}
+                    <Link
+                      href="/profil#mutuelle"
+                      className="font-semibold text-primary underline"
+                    >
+                      Renseigner ma mutuelle
+                    </Link>
+                  </>
+                )}
               </span>
             </span>
-            <b className="shrink-0 whitespace-nowrap pl-3">− {mutMin === mutMax ? euros(mutMin) : `${mutMin} à ${euros(mutMax)}`}</b>
+            <b className="shrink-0 whitespace-nowrap pl-3">
+              −{" "}
+              {mutMin === mutMax
+                ? euros(mutMin)
+                : `${mutMin} à ${euros(mutMax)}`}
+            </b>
           </div>
           <div className="!mt-4 flex h-3 overflow-hidden rounded-full bg-vert-citron-300">
-            <div className="bg-bleu-profond-700" style={{ width: pct(o.assuranceMaladie) }} />
-            <div className="border-l-2 border-white bg-bleu-glacier-300" style={{ width: pct(mutMin) }} />
+            <div
+              className="bg-bleu-profond-700"
+              style={{ width: pct(o.assuranceMaladie) }}
+            />
+            <div
+              className="border-l-2 border-white bg-bleu-glacier-300"
+              style={{ width: pct(mutMin) }}
+            />
             {mutMax > mutMin && (
               <div
                 className="border-l-2 border-white bg-[repeating-linear-gradient(135deg,#79caff_0_3px,#ffffff_3px_6px)]"
@@ -57,14 +117,22 @@ export default function ResteAChargePage() {
             )}
           </div>
           <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-            <span className="inline-flex items-center gap-1"><i className="size-2 rounded-full bg-bleu-profond-700" /> Assurance maladie</span>
-            <span className="inline-flex items-center gap-1"><i className="size-2 rounded-full bg-bleu-glacier-300" /> Mutuelle</span>
+            <span className="inline-flex items-center gap-1">
+              <i className="size-2 rounded-full bg-bleu-profond-700" />{" "}
+              Assurance maladie
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <i className="size-2 rounded-full bg-bleu-glacier-300" /> Mutuelle
+            </span>
             {mutMax > mutMin && (
               <span className="inline-flex items-center gap-1">
-                <i className="size-2 rounded-full bg-[repeating-linear-gradient(135deg,#79caff_0_2px,#ffffff_2px_4px)] ring-1 ring-bleu-glacier-300" /> Selon mutuelle
+                <i className="size-2 rounded-full bg-[repeating-linear-gradient(135deg,#79caff_0_2px,#ffffff_2px_4px)] ring-1 ring-bleu-glacier-300" />{" "}
+                Selon mutuelle
               </span>
             )}
-            <span className="inline-flex items-center gap-1"><i className="size-2 rounded-full bg-vert-citron-300" /> Vous</span>
+            <span className="inline-flex items-center gap-1">
+              <i className="size-2 rounded-full bg-vert-citron-300" /> Vous
+            </span>
           </div>
         </Card>
 
@@ -87,7 +155,9 @@ export default function ResteAChargePage() {
             ) : (
               <>
                 <span className="size-5 rounded-full border-2 border-slate-300" />
-                <span className="text-muted-foreground">En attente de sa réponse</span>
+                <span className="text-muted-foreground">
+                  En attente de sa réponse
+                </span>
               </>
             )}
           </div>

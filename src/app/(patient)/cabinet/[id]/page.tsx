@@ -71,7 +71,7 @@ export default function PraticienPage({
   const signe = state.devisStatut === "signe";
   const pose = state.rdvs.find((r) => r.id === "pose");
   const o = devis.options.find((x) => x.id === state.optionId)!;
-  const f = fourchette(o, state.mutuelleDeposee);
+  const f = fourchette(o, state.mutuelleDeposee, state.mutuelle);
   const verse = state.paiement?.montant ?? 0;
   const acompte = acompteDemande(state);
   const dernier = state.messages[state.messages.length - 1];

@@ -22,15 +22,30 @@ export default function ConnexionPage() {
         <Body className="pt-10">
           <Logo />
           <h1 className="text-heading-xl mt-10">Bon retour</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Connectez-vous à votre espace.</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Connectez-vous à votre espace.
+          </p>
           <div className="mt-6 space-y-4">
             <Field label="E-mail">
-              <input className={inputCls} type="email" defaultValue={patient.email} autoComplete="email" />
+              <input
+                className={inputCls}
+                type="email"
+                defaultValue={patient.email}
+                autoComplete="email"
+              />
             </Field>
             <Field label="Mot de passe">
-              <input className={inputCls} type="password" placeholder="••••••••••••" autoComplete="current-password" />
+              <input
+                className={inputCls}
+                type="password"
+                placeholder="••••••••••••"
+                autoComplete="current-password"
+              />
             </Field>
-            <button type="button" className="block w-full text-right text-sm font-medium text-bleu-profond-600">
+            <button
+              type="button"
+              className="block w-full text-right text-sm font-medium text-bleu-profond-600"
+            >
               Mot de passe oublié ?
             </button>
           </div>
@@ -45,7 +60,9 @@ export default function ConnexionPage() {
           </Button>
         </Body>
         <Footer>
-          <p className="text-center text-xs text-muted-foreground">Nouvel appareil : code SMS demandé · Hébergement HDS</p>
+          <p className="text-center text-xs text-muted-foreground">
+            Nouvel appareil : code SMS demandé · Hébergement HDS
+          </p>
         </Footer>
       </form>
     </main>
