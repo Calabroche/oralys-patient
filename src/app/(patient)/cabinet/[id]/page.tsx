@@ -45,6 +45,7 @@ import {
 } from "@/lib/data";
 import { acompteDemande, useDemo } from "@/lib/store";
 import { useVue } from "@/components/vue-patient";
+import { PraticienOrdi } from "@/components/praticien-ordi";
 
 type Onglet = "rdv" | "paiement" | "chat" | "docs";
 
@@ -92,6 +93,9 @@ export default function PraticienPage({
     { titre: "Pose de la couronne", detail: "janvier", etat: "avenir" },
   ] as const;
 
+  // Vue ordinateur : mise en page de la fiche patient d'Oralys Soins, articulée autour de l'odontogramme
+  if (vueApp === "ordi") return <PraticienOrdi cabinetId={cabinet.id} />;
+
   return (
     <Screen>
       <TopBar back="/accueil" title={cabinet.praticien} />
@@ -115,10 +119,10 @@ export default function PraticienPage({
           </Button>
         </div>
 
-        <div className="ordi:mt-6 ordi:grid ordi:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] ordi:items-start ordi:gap-6">
+        <div>
           {/* Odontogramme ou radio, comme dans le dossier Oralys du cabinet.
             Commandes sur une seule ligne compacte pour laisser toute la place au schéma. */}
-          <Card className="-mx-2 mt-4 p-2.5 ordi:sticky ordi:top-6 ordi:mx-0 ordi:mt-0 ordi:p-4">
+          <Card className="-mx-2 mt-4 p-2.5">
             <div className="mb-1.5 flex items-center gap-1.5">
               <div className="flex rounded-md bg-slate-100 p-0.5 text-[11px] font-semibold">
                 {(["odonto", "radio"] as const).map((v) => (

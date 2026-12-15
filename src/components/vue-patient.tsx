@@ -41,6 +41,8 @@ export function PatientFrame({ children }: { children: React.ReactNode }) {
     localStorage.setItem(KEY, v);
   };
 
+  // La page praticien reprend la fiche patient de Soins : pleine largeur, ses colonnes gèrent leur défilement
+  const pleineLargeur = path.startsWith("/cabinet/");
   const espace = ESPACE.some((p) => path === p || path.startsWith(p + "/"));
 
   return (
@@ -80,7 +82,7 @@ export function PatientFrame({ children }: { children: React.ReactNode }) {
               </div>
             </aside>
             <main className="min-w-0 flex-1">
-              <div className="mx-auto flex min-h-dvh w-full max-w-[1040px] flex-col bg-slate-50 px-4 xl:px-8">{children}</div>
+              {pleineLargeur ? children : <div className="mx-auto flex min-h-dvh w-full max-w-[1040px] flex-col bg-slate-50 px-4 xl:px-8">{children}</div>}
             </main>
           </div>
         ) : (
