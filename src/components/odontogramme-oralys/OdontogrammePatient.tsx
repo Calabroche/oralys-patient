@@ -122,7 +122,8 @@ export function OdontogrammePatient({ structure, realises, prevus, dentsAvecRadi
             layerId="patient"
             customCSS={`${PATIENT_ODONTOGRAM_CUSTOM_CSS}
   .odontogram-svg g[id^="b"][data-selected-tooth="true"] > rect:nth-of-type(2) { stroke: #172A3A !important; stroke-width: 2.5; }
-  .odonto-zoom .odontogram-svg svg { max-height: none; width: 100%; }`}
+  .odonto-zoom .odontogram-svg svg { max-height: none; width: 100%; }
+  .odonto-grand .odontogram-svg svg { max-height: none; width: 100%; }`}
           />
         )}
         </div>

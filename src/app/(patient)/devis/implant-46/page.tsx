@@ -44,6 +44,16 @@ export default function DevisImplantPage() {
           </div>
         )}
 
+        <div className="mt-5 ordi:mt-6">
+          <OdontoDevis
+            dent={46}
+            rdv={RDV_EXTRACTION_ID}
+            lien="/devis/implant-46"
+            titre="Dent 46 · extraction puis implant"
+            libelles={{ p4: `${propositionsImplant.find((p) => p.id === state.implantPropositionId)?.libelle ?? "Couronne sur implant"} · ${signe ? "signée" : "proposition choisie"}` }}
+          />
+        </div>
+
         {/* Propositions du cabinet pour ce même plan de traitement */}
         <div className="mt-6">
           <div className="mb-2 flex items-baseline justify-between gap-2">
@@ -64,7 +74,7 @@ export default function DevisImplantPage() {
                   className={cn(
                     "rounded-xl border bg-white p-4 text-left transition-all",
                     choisie ? "border-primary ring-2 ring-primary" : "border-slate-200 hover:border-slate-300",
-                    signe && !choisie && "opacity-50",
+                    !choisie && "opacity-50 grayscale hover:opacity-80",
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -95,7 +105,6 @@ export default function DevisImplantPage() {
 
         <div className="mt-6 ordi:grid ordi:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] ordi:items-start ordi:gap-8">
           <div className="space-y-4">
-          <OdontoDevis dent={46} rdv={RDV_EXTRACTION_ID} lien="/devis/implant-46" titre="Dent 46 · extraction puis implant" />
           <Card>
             <div className="flex items-end justify-between">
               <div>

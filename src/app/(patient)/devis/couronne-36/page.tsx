@@ -75,6 +75,16 @@ export default function DevisPage() {
           </div>
         )}
 
+        <div className="mt-5 ordi:mt-6">
+          <OdontoDevis
+            dent={36}
+            rdv={RDV_POSE_ID}
+            lien="/devis/couronne-36"
+            titre="Dent 36 · couronne"
+            libelles={{ p1: `Couronne ${choisie.libelle.toLowerCase()} · ${signe ? "signée" : "proposition choisie"}` }}
+          />
+        </div>
+
         <div className="mt-6 mb-2 flex items-baseline justify-between gap-2 ordi:mt-8">
           <h2 className="text-heading-md">{devis.options.length} propositions du Dr Moreau</h2>
           <span className="text-xs text-muted-foreground">{signe ? "Proposition signée" : "Choisissez avant de signer"}</span>
@@ -88,7 +98,7 @@ export default function DevisPage() {
                 key={o.id}
                 selected={selected}
                 onClick={signe ? undefined : () => update({ optionId: o.id })}
-                className="relative"
+                className={cn("relative transition-opacity", !selected && "opacity-50 grayscale hover:opacity-80")}
               >
                 {selected && (
                   <span className="absolute -top-2.5 right-4 rounded-md bg-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-vert-citron-200">
@@ -121,7 +131,6 @@ export default function DevisPage() {
 
         <div className="ordi:mt-8 ordi:grid ordi:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] ordi:items-start ordi:gap-8">
           <div className="mt-4 space-y-3 ordi:mt-0">
-          <OdontoDevis dent={36} rdv={RDV_POSE_ID} lien="/devis/couronne-36" titre="Dent 36 · couronne" />
           <button
             onClick={() => setVideo(true)}
             className="flex w-full items-center gap-3 rounded-xl bg-primary p-3 text-left text-white"
