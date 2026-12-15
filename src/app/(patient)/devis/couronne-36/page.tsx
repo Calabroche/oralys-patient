@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Download, Play, Check, HelpCircle } from "lucide-react";
 import {
   Body,
@@ -16,25 +17,11 @@ import { PlanDevisSoins } from "@/components/devis-soins";
 import { planCouronne36 } from "@/lib/plans";
 import { useRetourDevis } from "@/components/retour-devis";
 import { RDV_POSE_ID } from "@/lib/odontogramme-demo";
-import { maintenant, useDemo } from "@/lib/store";
+import { useDemo } from "@/lib/store";
 
 export default function DevisPage() {
   const { state, update } = useDemo();
   const [video, setVideo] = useState(false);
-  const [question, setQuestion] = useState(false);
-  const [texte, setTexte] = useState("");
-
-  function envoyerQuestion() {
-    if (!texte.trim()) return;
-    update((s) => ({
-      devisQuestions: [
-        ...s.devisQuestions,
-        { id: `${Date.now()}`, texte: texte.trim(), heure: maintenant() },
-      ],
-    }));
-    setTexte("");
-    setQuestion(false);
-  }
   const signe = state.devisStatut === "signe";
   const choisie = devis.options.find((o) => o.id === state.optionId)!;
   const retour = useRetourDevis();
@@ -110,12 +97,12 @@ export default function DevisPage() {
               <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Suivi du devis
               </div>
-              <button
-                onClick={() => setQuestion(true)}
+              <Link
+                href={`/devis/hesitation?devis=couronne-36${retour.suffixe.replace("?", "&")}`}
                 className="inline-flex items-center gap-1 text-sm font-semibold text-primary"
               >
                 <HelpCircle className="size-4" /> Poser une question
-              </button>
+              </Link>
             </div>
             <div className="mt-2 space-y-2">
               <div className="flex items-center justify-between rounded-lg bg-white px-3 py-2 text-xs ring-1 ring-slate-200">
@@ -173,36 +160,14 @@ export default function DevisPage() {
         {signe ? (
           <Button href="/traitement">Voir mon traitement</Button>
         ) : (
-          <Button href="/devis/reste-a-charge">
-            Continuer avec cette option
-          </Button>
+          <>
+            <Button href="/devis/reste-a-charge">Continuer avec ce devis</Button>
+            <Button variant="outline" href={`/devis/hesitation?devis=couronne-36${retour.suffixe.replace("?", "&")}`}>
+              Poser une question
+            </Button>
+          </>
         )}
       </Footer>
-
-      <Sheet
-        open={question}
-        onClose={() => setQuestion(false)}
-        title="Une question sur ce devis ?"
-      >
-        <p className="-mt-2 text-sm text-muted-foreground">
-          Votre question est jointe au devis. Le cabinet répond ici, dans le
-          suivi du devis, pas dans la discussion.
-        </p>
-        <textarea
-          value={texte}
-          onChange={(e) => setTexte(e.target.value)}
-          rows={4}
-          placeholder="Ex. : la zircone tient-elle aussi longtemps que la céramo-métallique ?"
-          className="mt-4 w-full resize-none rounded-xl border border-slate-200 bg-white p-3 text-sm outline-none focus:border-primary"
-        />
-        <Button
-          className="mt-3"
-          disabled={!texte.trim()}
-          onClick={envoyerQuestion}
-        >
-          Envoyer au cabinet
-        </Button>
-      </Sheet>
 
       <Sheet
         open={video}

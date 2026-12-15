@@ -119,7 +119,7 @@ export default function DevisImplantPage() {
             >
               Signer le devis
             </Button>
-            <Button variant="outline" href="/ecrire?motif=question">
+            <Button variant="outline" href={`/devis/hesitation?devis=implant-46${retour.suffixe.replace("?", "&")}`}>
               Poser une question
             </Button>
           </>

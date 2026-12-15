@@ -56,9 +56,10 @@ export type DemoState = {
   // Contrat de mutuelle renseigné dans Mon profil (null = pas encore renseigné)
   mutuelle: ContratMutuelle | null;
   // Second devis : extraction + implant de la 46
-  devisImplantStatut: "a_valider" | "signe";
+  devisImplantStatut: DevisStatut;
   implantPropositionId: PropositionImplantId;
-  hesitation: { motifs: string[]; note: string; rappel: boolean } | null;
+  // Réponse « J'hésite » sur un devis : remonte dans Soins (Administratif) et Manage (Questions)
+  hesitation: { motifs: string[]; note: string; rappel: boolean; devis?: "couronne-36" | "implant-46" } | null;
   paiement: { mode: "acompte" | "3x"; montant: number } | null;
   rdvs: Rdv[];
   messages: Message[];

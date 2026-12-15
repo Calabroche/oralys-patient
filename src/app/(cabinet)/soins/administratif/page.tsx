@@ -262,10 +262,12 @@ function lignesDemo(s: DemoState): Item[] {
       canal: "app",
       nom: `${patient.prenom} ${patient.nom}`,
       sousTitre: "38 ans · Dr Moreau",
-      objet:
-        s.devisStatut === "refuse"
-          ? "Devis couronne 36 refusé"
-          : "Devis couronne 36 : j'hésite",
+      objet: (() => {
+        const implant = s.hesitation.devis === "implant-46";
+        const titre = implant ? "Devis implant 46" : "Devis couronne 36";
+        const refus = implant ? s.devisImplantStatut === "refuse" : s.devisStatut === "refuse";
+        return refus ? `${titre} refusé` : `${titre} : j'hésite`;
+      })(),
       extrait:
         [
           s.hesitation.motifs.join(", "),
@@ -283,7 +285,7 @@ function lignesDemo(s: DemoState): Item[] {
       reponses: [
         {
           label: "Réponse",
-          valeur: s.devisStatut === "refuse" ? "Refus" : "Hésitation",
+          valeur: (s.hesitation.devis === "implant-46" ? s.devisImplantStatut : s.devisStatut) === "refuse" ? "Refus" : "Hésitation",
         },
         { label: "Motifs", valeur: s.hesitation.motifs.join(", ") || "—" },
         { label: "Être rappelée", valeur: s.hesitation.rappel ? "Oui" : "Non" },
