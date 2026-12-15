@@ -1,13 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Bell,
   ChevronDown,
-  ChevronRight,
-  FolderOpen,
   Laptop,
   Plus,
   Smartphone,
@@ -110,14 +107,6 @@ export default function ProfilPage() {
                   )}
                 </div>
               ))}
-              <Link href="/documents" className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:bg-slate-50">
-                <FolderOpen className="size-5 text-muted-foreground" />
-                <span className="flex-1">
-                  <span className="block text-sm font-semibold">Mes documents</span>
-                  <span className="block text-xs text-muted-foreground">Devis, ordonnances, radios, factures</span>
-                </span>
-                <ChevronRight className="size-4 text-slate-400" />
-              </Link>
             </div>
             <div className="mt-6 hidden flex-col items-start gap-3 ordi:flex">
               {deconnexion()}
