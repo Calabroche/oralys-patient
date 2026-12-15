@@ -69,6 +69,9 @@ export type DemoState = {
   // Questions posées sur le devis : elles vivent dans le suivi du devis, pas dans le chat
   devisQuestions: QuestionDevis[];
   signeAuFauteuil: boolean;
+  // Mon profil : proches ajoutés par le patient, préférences de notification
+  prochesAjoutes: { id: string; prenom: string; lien: string; naissance: string }[];
+  notifications: Record<string, { sms: boolean; email: boolean }>;
 };
 
 const initial: DemoState = {
@@ -98,6 +101,14 @@ const initial: DemoState = {
   acompteCabinet: 200,
   devisQuestions: [],
   signeAuFauteuil: false,
+  prochesAjoutes: [],
+  notifications: {
+    rdv: { sms: true, email: true },
+    messages: { sms: false, email: true },
+    devis: { sms: true, email: true },
+    documents: { sms: false, email: true },
+    rappels: { sms: true, email: false },
+  },
 };
 
 const KEY = "oralys-patient-demo-v1";

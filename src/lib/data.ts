@@ -126,11 +126,37 @@ export const euros = (n: number) =>
 // Montants d'acompte qu'un cabinet peut choisir dans ses réglages.
 export const choixAcompte = [0, 50, 100, 200];
 
-export const documents = [
-  { id: "devis", cabinet: "oralpes" as CabinetId, titre: "Devis couronne, dent 36", detail: "À valider avant le 31 déc.", type: "devis" },
-  { id: "ordo", cabinet: "oralpes" as CabinetId, titre: "Ordonnance", detail: "2 déc. · Dr Moreau", type: "pdf" },
-  { id: "pano", cabinet: "oralpes" as CabinetId, titre: "Radio panoramique", detail: "2 déc.", type: "image" },
-  { id: "radio-ortho", cabinet: "lefevre" as CabinetId, titre: "Radio partagée", detail: "Partagée par Dr Moreau via Oralink", type: "image" },
+// Documents du patient, tous cabinets reliés confondus (du plus récent au plus ancien).
+// type : affichage (devis = page dans l'app, pdf = téléchargement, image = visionneuse)
+// categorie : filtre de la page Mes documents
+export type CategorieDocument = "devis" | "ordonnance" | "radio" | "facture" | "compte-rendu";
+export const documents: {
+  id: string;
+  cabinet: CabinetId;
+  titre: string;
+  detail: string;
+  date: string;
+  type: "devis" | "pdf" | "image";
+  categorie: CategorieDocument;
+  href?: string;
+}[] = [
+  { id: "devis-implant", cabinet: "oralpes", titre: "Devis extraction et implant, dent 46", detail: "À valider avant le 31 janv.", date: "2 déc. 2026", type: "devis", categorie: "devis", href: "/devis/implant-46" },
+  { id: "devis", cabinet: "oralpes", titre: "Devis couronne, dent 36", detail: "À valider avant le 31 déc.", date: "2 déc. 2026", type: "devis", categorie: "devis", href: "/devis/couronne-36" },
+  { id: "ordo", cabinet: "oralpes", titre: "Ordonnance", detail: "Bain de bouche, antalgique · Dr Moreau", date: "2 déc. 2026", type: "pdf", categorie: "ordonnance" },
+  { id: "pano", cabinet: "oralpes", titre: "Radio panoramique", detail: "Dr Moreau", date: "2 déc. 2026", type: "image", categorie: "radio" },
+  { id: "facture-consult", cabinet: "oralpes", titre: "Facture consultation", detail: "30 € · réglé, télétransmis à la Sécu", date: "2 déc. 2026", type: "pdf", categorie: "facture" },
+  { id: "radio-ortho", cabinet: "lefevre", titre: "Radio partagée", detail: "Partagée par Dr Moreau via Oralink", date: "28 nov. 2026", type: "image", categorie: "radio" },
+  { id: "facture-carie", cabinet: "oralpes", titre: "Facture soin de carie, dent 26", detail: "48,72 € · réglé", date: "12 nov. 2026", type: "pdf", categorie: "facture" },
+  { id: "cr-carie", cabinet: "oralpes", titre: "Compte rendu de soin, dent 26", detail: "Composite 2 faces · Dr Moreau", date: "12 nov. 2026", type: "pdf", categorie: "compte-rendu" },
+  { id: "ordo-2023", cabinet: "oralpes", titre: "Ordonnance", detail: "Antalgique après couronne 47", date: "8 mars 2023", type: "pdf", categorie: "ordonnance" },
+  { id: "devis-2023", cabinet: "oralpes", titre: "Devis couronne, dent 47", detail: "Signé · 520 €", date: "1 févr. 2023", type: "pdf", categorie: "devis" },
+];
+export const categoriesDocuments: { id: CategorieDocument; label: string }[] = [
+  { id: "devis", label: "Devis" },
+  { id: "ordonnance", label: "Ordonnances" },
+  { id: "radio", label: "Radios" },
+  { id: "facture", label: "Factures" },
+  { id: "compte-rendu", label: "Comptes rendus" },
 ];
 
 // Créneaux pour planifier la pose après la signature (délai de réflexion : à partir du 16 déc.)

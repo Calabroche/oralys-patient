@@ -454,7 +454,7 @@ export default function PraticienPage({ params }: { params: Promise<{ id: string
         docs.map((d) => (
           <Link
             key={d.id}
-            href={d.type === "devis" ? "/devis/couronne-36" : "#"}
+            href={d.href ?? "/documents"}
             className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 hover:bg-slate-50"
           >
             <span>

@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, FileText, Home, Laptop, MessageSquare, Smartphone, Stethoscope, UserRound } from "lucide-react";
+import { CalendarDays, FileText, FolderOpen, Home, Laptop, MessageSquare, Smartphone, Stethoscope, UserRound } from "lucide-react";
 import { Avatar, Logo, cn } from "@/components/ui";
 import { patient } from "@/lib/data";
 import { FooterSite } from "@/components/footer-site";
@@ -16,7 +16,7 @@ export const useVue = () => useContext(VueContext);
 
 // Écrans de l'espace connecté : en vue ordinateur ils ont la barre latérale.
 // Les parcours d'entrée (mail, SMS, code, connexion, page publique) restent une colonne centrée.
-const ESPACE = ["/accueil", "/devis", "/rdv", "/echanges", "/ecrire", "/traitement", "/cabinet", "/profil"];
+const ESPACE = ["/accueil", "/devis", "/rdv", "/echanges", "/ecrire", "/traitement", "/cabinet", "/profil", "/documents"];
 
 const nav = [
   { href: "/accueil", label: "Accueil", icon: Home },
@@ -24,6 +24,7 @@ const nav = [
   { href: "/devis", label: "Devis", icon: FileText },
   { href: "/rdv", label: "Rendez-vous", icon: CalendarDays },
   { href: "/echanges", label: "Échanges", icon: MessageSquare },
+  { href: "/documents", label: "Documents", icon: FolderOpen },
   { href: "/profil", label: "Mon profil", icon: UserRound },
 ];
 

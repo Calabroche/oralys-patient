@@ -7,11 +7,8 @@ import {
   CalendarDays,
   ChevronRight,
   ClipboardList,
-  CreditCard,
   Download,
   Eye,
-  FileText,
-  HeartHandshake,
   MapPin,
   MessageSquare,
   Play,
@@ -39,8 +36,6 @@ import { acompteDemande, useDemo, trierRdvs } from "@/lib/store";
 export default function AccueilPage() {
   const { state, update } = useDemo();
   const minRac = Math.min(...devis.options.map((o) => fourchette(o, state.mutuelleDeposee, state.mutuelle).min));
-  const option = devis.options.find((o) => o.id === state.optionId)!;
-  const fChoisie = fourchette(option, state.mutuelleDeposee, state.mutuelle);
   const resteImplant = calculImplant(state.mutuelle).reste;
   const pose = state.rdvs.find((r) => r.id === "pose");
   const implantSigne = state.devisImplantStatut === "signe";
@@ -85,16 +80,14 @@ export default function AccueilPage() {
       <div className="px-4 pt-6 ordi:flex ordi:items-end ordi:justify-between ordi:px-0 ordi:pt-10">
         <h1 className="text-heading-xl ordi:text-3xl">Bonjour {patient.prenom}</h1>
         <div className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 ordi:mx-0 ordi:mt-0 ordi:px-0">
-          {proches.map((p) => (
+          {[...proches, ...state.prochesAjoutes.map((p) => ({ id: p.id, label: `${p.prenom}, ${p.lien.toLowerCase()}` }))].map((p) => (
             <Chip key={p.id} active={state.profil === p.id} onClick={() => update({ profil: p.id })}>
               {p.label}
             </Chip>
           ))}
-          <Chip dashed>
-            <span className="inline-flex items-center gap-1">
-              <Plus className="size-3.5" /> Proche
-            </span>
-          </Chip>
+          <Link href="/profil?section=proches" className="inline-flex shrink-0 items-center gap-1 rounded-full border border-dashed border-slate-300 px-3.5 py-2 text-sm font-medium text-muted-foreground hover:bg-white">
+            <Plus className="size-3.5" /> Proche
+          </Link>
         </div>
       </div>
 
@@ -196,6 +189,23 @@ export default function AccueilPage() {
               <CalendarDays className="size-4 text-muted-foreground" /> Contrôle annuel · rappel en mars
             </div>
           </Card>
+        </div>
+      ) : state.profil !== "moi" ? (
+        <div className="px-4 ordi:max-w-2xl ordi:px-0">
+          {(() => {
+            const p = state.prochesAjoutes.find((x) => x.id === state.profil);
+            return (
+              <Card className="mt-5 ordi:mt-8">
+                <div className="text-sm font-semibold">{p ? p.prenom : "Proche"}</div>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Profil ajouté par vous. Il sera relié à son dossier au prochain rendez-vous, quand le cabinet aura vérifié son identité.
+                </p>
+                <Link href="/ecrire?motif=rdv" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary">
+                  Demander un rendez-vous pour {p ? p.prenom : "ce proche"} <ChevronRight className="size-4" />
+                </Link>
+              </Card>
+            );
+          })()}
         </div>
       ) : (
         <div className="px-4 ordi:mt-8 ordi:grid ordi:grid-cols-[minmax(0,1fr)_360px] ordi:items-start ordi:gap-8 ordi:px-0">
@@ -333,49 +343,23 @@ export default function AccueilPage() {
 
           {/* Colonne de droite en vue ordi, à la suite sur téléphone */}
           <div className="mt-6 space-y-3 ordi:mt-6">
-            <Card href="/profil#mutuelle" className="!p-0">
-              <div className="flex items-center gap-3 border-b border-slate-100 p-4">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-bleu-glacier-100 text-bleu-glacier-800">
-                  <HeartHandshake className="size-5" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold">Mes remboursements</span>
-                  <span className="block text-xs text-muted-foreground">{state.mutuelle ? `${state.mutuelle.organisme} · ${state.mutuelle.formule}` : "Mutuelle à renseigner"}</span>
-                </span>
-                <ChevronRight className="size-4 text-slate-400" />
-              </div>
-              <ul className="space-y-2 p-4 text-sm">
-                <li className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-2">
-                    <CreditCard className="size-4 text-muted-foreground" /> Carte Vitale
-                  </span>
-                  <Badge tone="citron">À jour</Badge>
-                </li>
-                <li className="flex items-center justify-between">
-                  <span>Reste couronne 36</span>
-                  <b>{texteFourchette(fChoisie)}</b>
-                </li>
-                <li className="flex items-center justify-between">
-                  <span>Reste implant 46</span>
-                  <b>{texteFourchette({ min: Math.round(resteImplant.min), max: Math.round(resteImplant.max), exact: resteImplant.exact })}</b>
-                </li>
-              </ul>
-            </Card>
-
             <Card className="!p-0">
-              <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+              <Link href="/documents" className="flex items-center justify-between border-b border-slate-100 px-4 py-3 hover:bg-slate-50">
                 <span className="text-sm font-semibold">Documents récents</span>
-                <FileText className="size-4 text-muted-foreground" />
-              </div>
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
+                  Tout voir <ChevronRight className="size-3.5" />
+                </span>
+              </Link>
               <ul className="divide-y divide-slate-100">
                 {documents
                   .filter((d) => state.cabinets.includes(d.cabinet))
+                  .slice(0, 4)
                   .map((d) => (
                     <li key={d.id}>
-                      <Link href={d.type === "devis" ? "/devis/couronne-36" : "#"} className="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-slate-50">
+                      <Link href={d.href ?? "/documents"} className="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-slate-50">
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-medium">{d.titre}</span>
-                          <span className="block truncate text-xs text-muted-foreground">{d.detail}</span>
+                          <span className="block truncate text-xs text-muted-foreground">{d.date} · {d.detail}</span>
                         </span>
                         {d.type === "pdf" ? <Download className="size-4 text-slate-400" /> : d.type === "image" ? <Eye className="size-4 text-slate-400" /> : <ChevronRight className="size-4 text-slate-400" />}
                       </Link>
@@ -410,12 +394,12 @@ export default function AccueilPage() {
               </ul>
             </Card>
 
-            <Card href="/ecrire" className="flex items-center gap-3">
+            <Card href="/ecrire?motif=question" className="flex items-center gap-3">
               <span className="flex size-10 items-center justify-center rounded-lg bg-vert-citron-200 text-primary">
                 <MessageSquare className="size-5" />
               </span>
               <span className="flex-1">
-                <span className="block text-sm font-semibold">Une question ?</span>
+                <span className="block text-sm font-semibold">Une question sur mon traitement ?</span>
                 <span className="block text-xs text-muted-foreground">Le cabinet répond sous 24 h ouvrées</span>
               </span>
               <ChevronRight className="size-4 text-slate-400" />

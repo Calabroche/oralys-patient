@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
@@ -45,6 +45,16 @@ export default function EcrirePage() {
     texte: "",
     dispo: "",
   });
+  // Motif présélectionné depuis un lien (ex. « Une question sur mon traitement ? » de l'accueil)
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("motif");
+    const m = motifsEcrire.find((x) => x.id === id);
+    if (m) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture unique de l'URL au montage
+      setMotif(m);
+      setEtape(2);
+    }
+  }, []);
   const alerte = motif?.id === "mal" && r.gonflement === "Oui";
 
   const resume =
