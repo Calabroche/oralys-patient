@@ -260,3 +260,14 @@ export function calculImplant(contrat: ContratMutuelle | null) {
     reste: { min: somme("resteMin"), max: somme("resteMax"), exact: !!contrat },
   };
 }
+
+// ---------- Annuaire fictif pour la recherche de praticien (accueil) ----------
+export const annuaire = [
+  { id: "oralpes", nom: "Dr Moreau", specialite: "Chirurgien-dentiste", soins: "couronne implant détartrage soin carie urgence", lieu: "Grenoble", adresse: "12 rue des Alpes, Grenoble", dispo: "jeu. 18 déc.", cabinet: "oralpes" as CabinetId | null },
+  { id: "lefevre", nom: "Dr Lefèvre", specialite: "Orthodontiste", soins: "orthodontie appareil aligneurs enfant", lieu: "Grenoble", adresse: "4 place Grenette, Grenoble", dispo: "lun. 22 déc.", cabinet: "lefevre" as CabinetId | null },
+  { id: "garnier", nom: "Dr Garnier", specialite: "Parodontiste", soins: "gencive déchaussement surfaçage implant", lieu: "Meylan", adresse: "8 av. du Granier, Meylan", dispo: "mar. 16 déc.", cabinet: null },
+  { id: "benali", nom: "Dr Benali", specialite: "Chirurgien oral", soins: "extraction dent de sagesse implant chirurgie", lieu: "Grenoble", adresse: "21 cours Jean Jaurès, Grenoble", dispo: "ven. 19 déc.", cabinet: null },
+  { id: "rossi", nom: "Dr Rossi", specialite: "Chirurgien-dentiste pédiatrique", soins: "enfant carie scellement contrôle", lieu: "Échirolles", adresse: "3 rue Mozart, Échirolles", dispo: "mer. 17 déc.", cabinet: null },
+  { id: "grenette", nom: "Centre dentaire Grenette", specialite: "Centre dentaire", soins: "urgence détartrage couronne blanchiment", lieu: "Grenoble", adresse: "15 place Grenette, Grenoble", dispo: "aujourd'hui 17:30", cabinet: null },
+];
+export const suggestionsRecherche = ["Chirurgien-dentiste", "Urgence dentaire", "Orthodontiste", "Implant", "Détartrage"];
