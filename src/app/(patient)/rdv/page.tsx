@@ -30,7 +30,7 @@ export default function RdvPage() {
             <p className="mt-2 text-sm text-muted-foreground">
               Aucun rendez-vous à venir.
             </p>
-            <Button variant="outline" href="/ecrire" className="mt-4">
+            <Button variant="outline" href="/ecrire?motif=rdv" className="mt-4">
               Demander un rendez-vous
             </Button>
           </div>

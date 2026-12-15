@@ -287,7 +287,7 @@ export default function AccueilPage() {
 
             <SectionLabel action={<Link href="/rdv" className="text-xs font-semibold text-primary">Tout voir</Link>}>Prochains rendez-vous</SectionLabel>
             {state.rdvs.length === 0 ? (
-              <Link href="/ecrire" className="flex items-center gap-3 rounded-xl border border-dashed border-slate-300 p-4 text-sm text-muted-foreground hover:bg-white">
+              <Link href="/ecrire?motif=rdv" className="flex items-center gap-3 rounded-xl border border-dashed border-slate-300 p-4 text-sm text-muted-foreground hover:bg-white">
                 <CalendarDays className="size-5" /> Aucun rendez-vous à venir. Demander un rendez-vous
               </Link>
             ) : (

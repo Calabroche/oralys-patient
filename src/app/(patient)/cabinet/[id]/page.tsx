@@ -341,7 +341,7 @@ export default function PraticienPage({ params }: { params: Promise<{ id: string
     <div className="space-y-2.5">
       {onglet === "rdv" && (
         <>
-          <Button variant="outline" href="/ecrire" className="h-10 text-sm">
+          <Button variant="outline" href={`/ecrire?cabinet=${cabinet.id}&motif=rdv`} className="h-10 text-sm">
             <CalendarPlus /> Demander un rendez-vous
           </Button>
           {liste.length === 0 && (
