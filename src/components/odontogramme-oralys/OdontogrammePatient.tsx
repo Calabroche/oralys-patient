@@ -28,6 +28,8 @@ type Props = {
   rdvMisEnAvant?: string | null;
   dentInitiale?: number | null;
   lienActePrevu?: string;
+  /** > 1 : l'odontogramme est dessiné plus large que l'écran et défile horizontalement (vue agrandie) */
+  zoom?: number;
 };
 
 const dateCourte = (iso?: string | null) =>
@@ -37,7 +39,8 @@ const dateCourte = (iso?: string | null) =>
  * Odontogramme d'Oralys (même SVG, même pipeline de transformations, mêmes couleurs que Soins),
  * en lecture seule pour le patient : survol, clic sur une dent, détail des actes faits et prévus.
  */
-export function OdontogrammePatient({ structure, realises, prevus, dentsAvecRadio = [], rdvMisEnAvant = null, dentInitiale = null, lienActePrevu }: Props) {
+export function OdontogrammePatient({ structure, realises, prevus, dentsAvecRadio = [], rdvMisEnAvant = null, dentInitiale = null, lienActePrevu, zoom = 1 }: Props) {
+  const defilementRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [svgMarkup, setSvgMarkup] = useState<string | null>(null);
   const [dent, setDent] = useState<number | null>(dentInitiale);
@@ -86,6 +89,17 @@ export function OdontogrammePatient({ structure, realises, prevus, dentsAvecRadi
     if (dent) svg.querySelector(`#b${dent}`)?.setAttribute("data-selected-tooth", "true");
   }, [dent, svgMarkup]);
 
+  // Vue agrandie : on centre le défilement sur la dent sélectionnée à l'ouverture
+  useEffect(() => {
+    const zone = defilementRef.current;
+    if (zoom <= 1 || !zone || !svgMarkup) return;
+    const bouton = zone.querySelector(`#b${dentInitiale ?? 11}`);
+    if (!bouton) return;
+    const z = zone.getBoundingClientRect();
+    const b = bouton.getBoundingClientRect();
+    zone.scrollLeft += b.left + b.width / 2 - (z.left + z.width / 2);
+  }, [svgMarkup, zoom, dentInitiale]);
+
   const lignes = (items: PatientOdontogramToothItemsOutput[], statut: "fait" | "prevu") =>
     items
       .filter((t) => t.toothIso === dent)
@@ -95,7 +109,8 @@ export function OdontogrammePatient({ structure, realises, prevus, dentsAvecRadi
 
   return (
     <div>
-      <div className="relative">
+      <div ref={defilementRef} className={cn("relative", zoom > 1 && "no-scrollbar overflow-x-auto")}>
+        <div style={zoom > 1 ? { width: `${zoom * 100}%` } : undefined} className={zoom > 1 ? "odonto-zoom" : undefined}>
         {!svgMarkup ? (
           <div className="flex h-44 items-center justify-center">
             <Loader2 className="size-6 animate-spin text-slate-400" />
@@ -106,9 +121,11 @@ export function OdontogrammePatient({ structure, realises, prevus, dentsAvecRadi
             containerRef={containerRef}
             layerId="patient"
             customCSS={`${PATIENT_ODONTOGRAM_CUSTOM_CSS}
-  .odontogram-svg g[id^="b"][data-selected-tooth="true"] > rect:nth-of-type(2) { stroke: #172A3A !important; stroke-width: 2.5; }`}
+  .odontogram-svg g[id^="b"][data-selected-tooth="true"] > rect:nth-of-type(2) { stroke: #172A3A !important; stroke-width: 2.5; }
+  .odonto-zoom .odontogram-svg svg { max-height: none; width: 100%; }`}
           />
         )}
+        </div>
       </div>
 
       <div className="mt-2 flex justify-end gap-3 text-[10px] text-muted-foreground">

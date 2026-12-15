@@ -21,6 +21,9 @@
   font-display: swap;
 }
 
+/* Vue ordinateur de l'app patient : classes ordi:… actives sous [data-vue="ordi"] */
+@custom-variant ordi (&:where([data-vue="ordi"] *));
+
 @theme {
   --font-sans: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-heading: "Circular Air", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;

@@ -17,7 +17,7 @@ export default function AccueilPage() {
   return (
     <Screen withNav>
       <header className="flex items-center justify-between px-4 pt-5">
-        <Logo className="h-6" />
+        <Logo className="h-6 ordi:invisible" />
         <Link href="/profil" aria-label="Mon profil">
           <Avatar>{patient.initiales}</Avatar>
         </Link>

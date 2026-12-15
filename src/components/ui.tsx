@@ -50,7 +50,7 @@ export function Button({
 
 export function Screen({ children, className, withNav = false }: { children: React.ReactNode; className?: string; withNav?: boolean }) {
   return (
-    <div className={cn("relative flex flex-1 flex-col", withNav && "pb-24", className)}>
+    <div className={cn("relative flex flex-1 flex-col", withNav && "pb-24 ordi:pb-6", className)}>
       {children}
       {withNav && <BottomNav />}
     </div>
@@ -82,11 +82,11 @@ export function Logo({ className }: { className?: string }) {
 }
 
 export function Body({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("flex flex-1 flex-col px-4 pt-5", className)}>{children}</div>;
+  return <div className={cn("flex flex-1 flex-col px-4 pt-5 ordi:px-2 ordi:pt-8", className)}>{children}</div>;
 }
 
 export function Footer({ children }: { children: React.ReactNode }) {
-  return <div className="sticky bottom-0 z-10 mt-auto space-y-2 bg-gradient-to-t from-slate-50 via-slate-50 to-slate-50/0 px-4 pt-6 pb-[max(env(safe-area-inset-bottom),1.5rem)]">{children}</div>;
+  return <div className="sticky bottom-0 z-10 mt-auto space-y-2 bg-gradient-to-t from-slate-50 via-slate-50 to-slate-50/0 px-4 pt-6 pb-[max(env(safe-area-inset-bottom),1.5rem)] ordi:mx-auto ordi:w-full ordi:max-w-md ordi:pb-8">{children}</div>;
 }
 
 export function Title({ children, sub, eyebrow }: { children: React.ReactNode; sub?: React.ReactNode; eyebrow?: React.ReactNode }) {
@@ -359,7 +359,7 @@ const tabs = [
 export function BottomNav() {
   const path = usePathname();
   return (
-    <nav className="fixed bottom-0 left-1/2 z-30 w-full max-w-[440px] -translate-x-1/2 border-t border-slate-200 bg-white/95 backdrop-blur pb-safe">
+    <nav className="fixed bottom-0 left-1/2 z-30 w-full max-w-[440px] -translate-x-1/2 border-t border-slate-200 bg-white/95 backdrop-blur pb-safe ordi:hidden">
       <div className="grid grid-cols-4">
         {tabs.map(({ href, label, icon: Icon }) => {
           const active = path === href || path.startsWith(href + "/");
