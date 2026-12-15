@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { CalendarDays, FileText, Home, Laptop, MessageSquare, Smartphone, Stethoscope, UserRound } from "lucide-react";
 import { Avatar, Logo, cn } from "@/components/ui";
 import { patient } from "@/lib/data";
+import { FooterSite } from "@/components/footer-site";
 
 export type Vue = "mobile" | "ordi";
 const KEY = "oralys-patient-vue";
@@ -83,11 +84,15 @@ export function PatientFrame({ children }: { children: React.ReactNode }) {
             </aside>
             <main className="min-w-0 flex-1">
               {pleineLargeur ? children : <div className="mx-auto flex min-h-dvh w-full max-w-[1180px] flex-col px-10 pb-12">{children}</div>}
+              <FooterSite />
             </main>
           </div>
         ) : (
-          <div className="flex min-h-dvh justify-center bg-slate-50 py-12">
-            <div className="flex w-full max-w-[520px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">{children}</div>
+          <div className="bg-slate-50">
+            <div className="flex min-h-dvh justify-center py-12">
+              <div className="flex w-full max-w-[520px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">{children}</div>
+            </div>
+            <FooterSite />
           </div>
         )}
         <BasculeVue />
