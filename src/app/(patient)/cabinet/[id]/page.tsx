@@ -168,7 +168,7 @@ export default function PraticienPage({ params }: { params: Promise<{ id: string
     dentsAvecRadio: traitant ? dentsAvecRadio : [],
     rdvMisEnAvant: sel?.emphase ?? null,
     dentInitiale: sel?.dents[0] ?? null,
-    lienActePrevu: sel?.devis === "implant" ? "/devis/implant-46" : "/devis/couronne-36",
+    lienActePrevu: sel?.devis === "implant" ? "/devis/implant-46?depuis=oralpes" : "/devis/couronne-36?depuis=oralpes",
   };
 
   /* ---------- Blocs communs aux deux vues ---------- */
@@ -259,7 +259,7 @@ export default function PraticienPage({ params }: { params: Promise<{ id: string
 
   const lienDevis = (type: "couronne" | "implant") =>
     type === "couronne" ? (
-      <Link href="/devis/couronne-36" className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm hover:bg-slate-50">
+      <Link href="/devis/couronne-36?depuis=oralpes" className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm hover:bg-slate-50">
         <span>
           <b>Devis {devis.titre.toLowerCase()}</b>
           <span className="block text-xs text-muted-foreground">{signe ? `${o.libelle} · ${euros(o.prix)}` : `3 options · à valider avant le ${devis.echeance}`}</span>
@@ -270,7 +270,7 @@ export default function PraticienPage({ params }: { params: Promise<{ id: string
         </span>
       </Link>
     ) : (
-      <Link href="/devis/implant-46" className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm hover:bg-slate-50">
+      <Link href="/devis/implant-46?depuis=oralpes" className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm hover:bg-slate-50">
         <span>
           <b>Devis {devisImplant.titre.toLowerCase()}</b>
           <span className="block text-xs text-muted-foreground">{implantSigne ? "Signé" : `3 étapes · à valider avant le ${devisImplant.echeance}`}</span>
@@ -454,7 +454,7 @@ export default function PraticienPage({ params }: { params: Promise<{ id: string
         docs.map((d) => (
           <Link
             key={d.id}
-            href={d.href ?? "/documents"}
+            href={d.href ? `${d.href}?depuis=oralpes` : "/documents"}
             className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 hover:bg-slate-50"
           >
             <span>

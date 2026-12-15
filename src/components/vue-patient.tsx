@@ -7,6 +7,7 @@ import { CalendarDays, FileText, FolderOpen, Home, Laptop, MessageSquare, Smartp
 import { Avatar, Logo, cn } from "@/components/ui";
 import { patient } from "@/lib/data";
 import { FooterSite } from "@/components/footer-site";
+import { depuisPraticien } from "@/components/retour-devis";
 
 export type Vue = "mobile" | "ordi";
 const KEY = "oralys-patient-vue";
@@ -31,6 +32,12 @@ const nav = [
 export function PatientFrame({ children }: { children: React.ReactNode }) {
   const [vue, setVueState] = useState<Vue>("mobile");
   const path = usePathname();
+  // Devis ouvert depuis la page d'un praticien : le menu reste sur « Mon dentiste »
+  const [depuis, setDepuis] = useState<string | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- l'URL change à chaque navigation
+    setDepuis(depuisPraticien(window.location.search));
+  }, [path]);
 
   useEffect(() => {
     const saved = localStorage.getItem(KEY) as Vue | null;
@@ -58,7 +65,11 @@ export function PatientFrame({ children }: { children: React.ReactNode }) {
               <Logo />
               <nav className="mt-8 space-y-1">
                 {nav.map(({ href, label, icon: Icon }) => {
-                  const actif = path === href || path.startsWith(href + "/") || (href === "/cabinet/oralpes" && path.startsWith("/traitement"));
+                  const depuisDentiste = path.startsWith("/devis/") && depuis === "oralpes";
+                  const actif =
+                    (href === "/devis" && depuisDentiste)
+                      ? false
+                      : path === href || path.startsWith(href + "/") || (href === "/cabinet/oralpes" && (path.startsWith("/traitement") || depuisDentiste));
                   return (
                     <Link
                       key={href}

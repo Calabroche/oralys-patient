@@ -36,7 +36,7 @@ import { acompteDemande, useDemo, trierRdvs } from "@/lib/store";
 export default function AccueilPage() {
   const { state, update } = useDemo();
   const minRac = Math.min(...devis.options.map((o) => fourchette(o, state.mutuelleDeposee, state.mutuelle).min));
-  const resteImplant = calculImplant(state.mutuelle).reste;
+  const resteImplant = calculImplant(state.mutuelle, state.implantPropositionId).reste;
   const pose = state.rdvs.find((r) => r.id === "pose");
   const implantSigne = state.devisImplantStatut === "signe";
 

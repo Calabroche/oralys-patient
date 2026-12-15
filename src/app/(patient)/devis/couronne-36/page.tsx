@@ -14,6 +14,9 @@ import {
   cn,
 } from "@/components/ui";
 import { devis, euros, fourchette, texteFourchette } from "@/lib/data";
+import { OdontoDevis } from "@/components/odonto-devis";
+import { useRetourDevis } from "@/components/retour-devis";
+import { RDV_POSE_ID } from "@/lib/odontogramme-demo";
 import { maintenant, useDemo } from "@/lib/store";
 
 const panierTone = {
@@ -41,12 +44,13 @@ export default function DevisPage() {
   }
   const signe = state.devisStatut === "signe";
   const choisie = devis.options.find((o) => o.id === state.optionId)!;
+  const retour = useRetourDevis();
 
   return (
     <main className="flex flex-1 flex-col">
       <TopBar
-        back="/accueil"
-        title="Devis"
+        back={retour.href}
+        title={retour.titre}
         right={
           <button className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground">
             <Download className="size-4" /> PDF
@@ -71,7 +75,11 @@ export default function DevisPage() {
           </div>
         )}
 
-        <div className="mt-5 space-y-3 ordi:mt-8 ordi:grid ordi:grid-cols-3 ordi:gap-4 ordi:space-y-0">
+        <div className="mt-6 mb-2 flex items-baseline justify-between gap-2 ordi:mt-8">
+          <h2 className="text-heading-md">{devis.options.length} propositions du Dr Moreau</h2>
+          <span className="text-xs text-muted-foreground">{signe ? "Proposition signée" : "Choisissez avant de signer"}</span>
+        </div>
+        <div className="space-y-3 ordi:grid ordi:grid-cols-3 ordi:gap-4 ordi:space-y-0">
           {devis.options.map((o) => {
             const f = fourchette(o, state.mutuelleDeposee, state.mutuelle);
             const selected = state.optionId === o.id;
@@ -112,9 +120,11 @@ export default function DevisPage() {
         </div>
 
         <div className="ordi:mt-8 ordi:grid ordi:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] ordi:items-start ordi:gap-8">
+          <div className="mt-4 space-y-3 ordi:mt-0">
+          <OdontoDevis dent={36} rdv={RDV_POSE_ID} lien="/devis/couronne-36" titre="Dent 36 · couronne" />
           <button
             onClick={() => setVideo(true)}
-            className="mt-4 ordi:mt-0 flex w-full items-center gap-3 rounded-xl bg-primary p-3 text-left text-white"
+            className="flex w-full items-center gap-3 rounded-xl bg-primary p-3 text-left text-white"
           >
             <span className="flex size-12 items-center justify-center rounded-lg bg-vert-citron-200 text-primary">
               <Play className="size-5 fill-current" />
@@ -128,6 +138,7 @@ export default function DevisPage() {
               </span>
             </span>
           </button>
+          </div>
 
           {/* Suivi du devis : les questions sur le devis vivent ici, séparées du chat */}
           <div>

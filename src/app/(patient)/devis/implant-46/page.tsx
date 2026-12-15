@@ -1,22 +1,27 @@
 "use client";
 
 import { Check, Download, Info } from "lucide-react";
+import { OdontoDevis } from "@/components/odonto-devis";
+import { RDV_EXTRACTION_ID } from "@/lib/odontogramme-demo";
+import { cn } from "@/components/ui";
+import { useRetourDevis } from "@/components/retour-devis";
 import { Badge, Body, Button, Card, Footer, Notice, TopBar } from "@/components/ui";
 import { FriseImplant, TableauImplant } from "@/components/plan-implant";
-import { calculImplant, devisImplant, texteFourchette } from "@/lib/data";
+import { calculImplant, devisImplant, euros, propositionsImplant, texteFourchette } from "@/lib/data";
 import { maintenant, useDemo } from "@/lib/store";
 
 export default function DevisImplantPage() {
   const { state, update } = useDemo();
   const signe = state.devisImplantStatut === "signe";
-  const c = calculImplant(state.mutuelle);
+  const c = calculImplant(state.mutuelle, state.implantPropositionId);
+  const retour = useRetourDevis();
   const reste = { min: Math.round(c.reste.min), max: Math.round(c.reste.max), exact: c.reste.exact };
 
   return (
     <main className="flex flex-1 flex-col">
       <TopBar
-        back="/devis"
-        title="Devis"
+        back={retour.href}
+        title={retour.titre}
         right={
           <button className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground">
             <Download className="size-4" /> PDF
@@ -39,7 +44,58 @@ export default function DevisImplantPage() {
           </div>
         )}
 
+        {/* Propositions du cabinet pour ce même plan de traitement */}
+        <div className="mt-6">
+          <div className="mb-2 flex items-baseline justify-between gap-2">
+            <h2 className="text-heading-md">{propositionsImplant.length} propositions du Dr Moreau</h2>
+            <span className="text-xs text-muted-foreground">{signe ? "Proposition signée" : "Choisissez avant de signer"}</span>
+          </div>
+          <div className="grid gap-2.5 ordi:grid-cols-2">
+            {propositionsImplant.map((p) => {
+              const cp = calculImplant(state.mutuelle, p.id);
+              const r = { min: Math.round(cp.reste.min), max: Math.round(cp.reste.max), exact: cp.reste.exact };
+              const choisie = state.implantPropositionId === p.id;
+              return (
+                <button
+                  key={p.id}
+                  disabled={signe && !choisie}
+                  onClick={() => !signe && update({ implantPropositionId: p.id })}
+                  aria-pressed={choisie}
+                  className={cn(
+                    "rounded-xl border bg-white p-4 text-left transition-all",
+                    choisie ? "border-primary ring-2 ring-primary" : "border-slate-200 hover:border-slate-300",
+                    signe && !choisie && "opacity-50",
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge tone="slate">{p.panier}</Badge>
+                    {choisie && <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary"><Check className="size-3.5" /> {signe ? "Signée" : "Choisie"}</span>}
+                  </div>
+                  <div className="mt-2 text-sm font-semibold">{p.libelle}</div>
+                  <div className="text-xs text-muted-foreground">{p.detail}</div>
+                  <dl className="mt-3 grid grid-cols-3 gap-2 text-xs">
+                    <div>
+                      <dt className="text-muted-foreground">Prix total</dt>
+                      <dd className="font-medium">{euros(cp.prix)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-muted-foreground">Sécu</dt>
+                      <dd className="font-medium">{euros(cp.assuranceMaladie)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-muted-foreground">Reste</dt>
+                      <dd className="font-bold">{texteFourchette(r)}</dd>
+                    </div>
+                  </dl>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <div className="mt-6 ordi:grid ordi:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] ordi:items-start ordi:gap-8">
+          <div className="space-y-4">
+          <OdontoDevis dent={46} rdv={RDV_EXTRACTION_ID} lien="/devis/implant-46" titre="Dent 46 · extraction puis implant" />
           <Card>
             <div className="flex items-end justify-between">
               <div>
@@ -49,9 +105,10 @@ export default function DevisImplantPage() {
               <span className="text-xs text-muted-foreground">{reste.exact ? "selon votre contrat" : "selon votre mutuelle"}</span>
             </div>
             <div className="mt-4">
-              <TableauImplant contrat={state.mutuelle} />
+              <TableauImplant contrat={state.mutuelle} proposition={state.implantPropositionId} />
             </div>
           </Card>
+          </div>
 
           <div className="mt-4 ordi:mt-0">
             <Card>
@@ -95,7 +152,7 @@ export default function DevisImplantPage() {
             >
               Signer le devis
             </Button>
-            <Button variant="outline" href="/ecrire">
+            <Button variant="outline" href="/ecrire?motif=question">
               Poser une question
             </Button>
           </>

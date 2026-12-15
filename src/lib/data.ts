@@ -269,9 +269,28 @@ export const devisImplant = {
   ],
 };
 
+// Un même plan de traitement peut avoir plusieurs propositions de devis (comme dans Oralys Soins).
+// Pour la 46 : la couronne posée sur l'implant change (céramo-métallique ou zircone).
+export const propositionsImplant = [
+  { id: "standard", libelle: "Couronne céramo-métallique sur implant", panier: "Tarif libre", prixCouronne: 900, detail: "Solide, teinte proche de la dent" },
+  { id: "zircone", libelle: "Couronne zircone sur implant", panier: "Tarif libre", prixCouronne: 1150, detail: "Rendu le plus naturel, sans métal" },
+] as const;
+export type PropositionImplantId = (typeof propositionsImplant)[number]["id"];
+
 // Montants du devis implant : exacts avec un contrat de mutuelle, sinon fourchette (min/max)
-export function calculImplant(contrat: ContratMutuelle | null) {
-  const lignes = devisImplant.lignes.map((l) => {
+export function calculImplant(contrat: ContratMutuelle | null, propositionId: PropositionImplantId = "standard") {
+  const prop = propositionsImplant.find((p) => p.id === propositionId) ?? propositionsImplant[0];
+  const lignesProposition = devisImplant.lignes.map((l) =>
+    l.id === "couronne-implant"
+      ? {
+          ...l,
+          libelle: prop.id === "zircone" ? "Pilier et couronne zircone sur implant" : l.libelle,
+          prix: prop.prixCouronne,
+          mutuelle: (c: ContratMutuelle) => Math.max(0, Math.min(prop.prixCouronne - 64.5, Math.round((c.niveau / 100) * BR_COURONNE_IMPLANT * 100) / 100 - 64.5)),
+        }
+      : l,
+  );
+  const lignes = lignesProposition.map((l) => {
     const mMin = contrat ? l.mutuelle(contrat) : l.mutuelleMin;
     const mMax = contrat ? l.mutuelle(contrat) : l.mutuelleMax;
     const r2 = (n: number) => Math.max(0, Math.round(n * 100) / 100);

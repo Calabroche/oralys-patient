@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { cn } from "@/components/ui";
-import { calculImplant, devisImplant, euros, texteFourchette, type ContratMutuelle } from "@/lib/data";
+import { calculImplant, devisImplant, euros, texteFourchette, type ContratMutuelle, type PropositionImplantId } from "@/lib/data";
 
 /** Frise du plan extraction + implant (mêmes pastilles que le plan de la couronne). */
 export function FriseImplant({ signe, compact = false }: { signe: boolean; compact?: boolean }) {
@@ -39,8 +39,8 @@ export function FriseImplant({ signe, compact = false }: { signe: boolean; compa
 }
 
 /** Détail des montants ligne par ligne : prix, Sécu, mutuelle, reste à charge. */
-export function TableauImplant({ contrat }: { contrat: ContratMutuelle | null }) {
-  const c = calculImplant(contrat);
+export function TableauImplant({ contrat, proposition = "standard" }: { contrat: ContratMutuelle | null; proposition?: PropositionImplantId }) {
+  const c = calculImplant(contrat, proposition);
   const plage = (a: number, b: number) => (a === b ? euros(a) : `${Math.round(a)} à ${euros(Math.round(b))}`);
   return (
     <div className="overflow-x-auto">

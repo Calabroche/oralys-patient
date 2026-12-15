@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { devis, fourchette, type CabinetId, type ContratMutuelle } from "./data";
+import { devis, fourchette, type CabinetId, type ContratMutuelle, type PropositionImplantId } from "./data";
 
 export type DevisStatut = "a_valider" | "en_discussion" | "signe" | "refuse";
 
@@ -54,6 +54,7 @@ export type DemoState = {
   mutuelle: ContratMutuelle | null;
   // Second devis : extraction + implant de la 46
   devisImplantStatut: "a_valider" | "signe";
+  implantPropositionId: PropositionImplantId;
   hesitation: { motifs: string[]; note: string; rappel: boolean } | null;
   paiement: { mode: "acompte" | "3x"; montant: number } | null;
   rdvs: Rdv[];
@@ -82,6 +83,7 @@ const initial: DemoState = {
   mutuelleDeposee: false,
   mutuelle: null,
   devisImplantStatut: "a_valider",
+  implantPropositionId: "standard",
   hesitation: null,
   paiement: null,
   rdvs: [],
