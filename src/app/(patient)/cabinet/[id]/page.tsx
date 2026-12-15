@@ -43,7 +43,7 @@ import {
   texteFourchette,
   type CabinetId,
 } from "@/lib/data";
-import { acompteDemande, useDemo } from "@/lib/store";
+import { acompteDemande, useDemo, trierRdvs } from "@/lib/store";
 import { useVue } from "@/components/vue-patient";
 import { PraticienOrdi } from "@/components/praticien-ordi";
 import { FriseImplant } from "@/components/plan-implant";
@@ -68,7 +68,7 @@ export default function PraticienPage({
   const pleinEcranZoom = vueApp === "ordi" ? 1 : 2.2;
   const traitant = cabinet.id === "oralpes";
   const docs = documents.filter((d) => d.cabinet === cabinet.id);
-  const rdvs = state.rdvs.filter((r) => r.cabinet === cabinet.id);
+  const rdvs = trierRdvs(state.rdvs.filter((r) => r.cabinet === cabinet.id));
   const signe = state.devisStatut === "signe";
   const pose = state.rdvs.find((r) => r.id === "pose");
   const o = devis.options.find((x) => x.id === state.optionId)!;

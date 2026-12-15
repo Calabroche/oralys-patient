@@ -34,7 +34,7 @@ import {
   suggestionsRecherche,
   texteFourchette,
 } from "@/lib/data";
-import { acompteDemande, useDemo } from "@/lib/store";
+import { acompteDemande, useDemo, trierRdvs } from "@/lib/store";
 
 export default function AccueilPage() {
   const { state, update } = useDemo();
@@ -282,7 +282,7 @@ export default function AccueilPage() {
               </Link>
             ) : (
               <div className="grid gap-2.5 ordi:grid-cols-2 ordi:gap-3">
-                {state.rdvs.map((r) => (
+                {trierRdvs(state.rdvs).map((r) => (
                   <Card key={r.id} href="/rdv" className="flex items-center gap-3">
                     <span className="flex size-12 shrink-0 flex-col items-center justify-center rounded-lg bg-bleu-glacier-100 text-bleu-glacier-800">
                       <span className="text-[10px] font-semibold uppercase leading-none">{r.date.split(" ")[0]}</span>
@@ -304,7 +304,7 @@ export default function AccueilPage() {
             <div className="grid gap-2.5 ordi:grid-cols-2 ordi:gap-3">
               {state.cabinets.map((id) => {
                 const c = cabinets[id];
-                const rdv = state.rdvs.find((r) => r.cabinet === id);
+                const rdv = trierRdvs(state.rdvs).find((r) => r.cabinet === id);
                 return (
                   <Card key={id} href={`/cabinet/${id}`} className="flex items-center gap-3">
                     <Avatar className="size-10 text-xs">{c.initiales}</Avatar>

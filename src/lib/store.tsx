@@ -154,3 +154,25 @@ export function acompteDemande(s: DemoState) {
 
 export const maintenant = () =>
   new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+
+// ---------- Tri des rendez-vous par date ----------
+// Les dates de la démo sont du texte (« jeu. 18 déc. », « lun. 5 janv. », « Aujourd'hui »).
+// Démo datée au 15 déc. 2026 : sans année, décembre = 2026, les mois suivants = 2027.
+const MOIS: Record<string, number> = {
+  "janv.": 0, "févr.": 1, mars: 2, "avr.": 3, mai: 4, juin: 5, "juil.": 6, "août": 7, "sept.": 8, "oct.": 9, "nov.": 10, "déc.": 11,
+};
+export function cleDateRdv(r: Pick<Rdv, "date" | "heure">) {
+  const [h, m] = (r.heure ?? "0:00").split(":").map(Number);
+  const minutes = (h || 0) * 60 + (m || 0);
+  let jour: Date;
+  if (r.date === "Aujourd'hui") jour = new Date(2026, 11, 15);
+  else if (r.date === "Demain") jour = new Date(2026, 11, 16);
+  else {
+    const p = r.date.split(" "); // ["jeu.", "18", "déc.", ("2027")]
+    const mois = MOIS[p[2]] ?? 11;
+    const annee = p[3] ? Number(p[3]) : mois === 11 ? 2026 : 2027;
+    jour = new Date(annee, mois, Number(p[1]) || 1);
+  }
+  return jour.getTime() + minutes * 60_000;
+}
+export const trierRdvs = <T extends Pick<Rdv, "date" | "heure">>(rdvs: T[]) => [...rdvs].sort((a, b) => cleDateRdv(a) - cleDateRdv(b));

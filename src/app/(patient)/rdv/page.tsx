@@ -14,7 +14,7 @@ import {
 } from "@/components/ui";
 import { cabinets } from "@/lib/data";
 import { euros } from "@/lib/data";
-import { acompteDemande, useDemo, type Rdv } from "@/lib/store";
+import { acompteDemande, useDemo, type Rdv, trierRdvs } from "@/lib/store";
 
 export default function RdvPage() {
   const { state, update } = useDemo();
@@ -36,7 +36,7 @@ export default function RdvPage() {
           </div>
         ) : (
           <div className="space-y-3 ordi:grid ordi:grid-cols-2 ordi:gap-4 ordi:space-y-0">
-            {state.rdvs.map((r) => (
+            {trierRdvs(state.rdvs).map((r) => (
               <Card key={r.id}>
                 <div className="flex items-start justify-between">
                   <div>
