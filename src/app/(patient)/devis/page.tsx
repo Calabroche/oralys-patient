@@ -27,6 +27,7 @@ type Plan = {
   statut: Exclude<Filtre, "tous">;
   badge: React.ReactNode;
   propositions: Proposition[];
+  plan?: string;
   etape?: string;
   progression?: number;
 };
@@ -49,6 +50,7 @@ export default function DevisListPage() {
   const plans: Plan[] = [
     {
       id: "couronne-36",
+      plan: "Plan de traitement 1",
       href: "/devis/couronne-36",
       dent: 36,
       titre: "Plan dent 36 · couronne",
@@ -61,11 +63,12 @@ export default function DevisListPage() {
         const f = fourchette(o, state.mutuelleDeposee, state.mutuelle);
         return { id: o.id, libelle: o.libelle, panier: o.panier, prix: euros(o.prix), secu: euros(o.assuranceMaladie), reste: texteFourchette(f), choisie: state.optionId === o.id };
       }),
-      etape: signe ? (pose ? `Préparation le ${pose.date} à ${pose.heure}` : "Prochaine étape : planifier la préparation") : "Comparez les 3 propositions puis signez en ligne",
+      etape: signe ? (pose ? `Préparation le ${pose.date} à ${pose.heure}` : "Prochaine étape : planifier la préparation") : "Comparez les 3 devis puis signez-en un en ligne",
       progression: signe ? (pose ? 50 : 25) : 10,
     },
     {
       id: "implant-46",
+      plan: "Plan de traitement 2",
       href: "/devis/implant-46",
       dent: 46,
       titre: "Plan dent 46 · extraction et implant",
@@ -86,7 +89,7 @@ export default function DevisListPage() {
           choisie: state.implantPropositionId === p.id,
         };
       }),
-      etape: implantSigne ? (extraction ? `Extraction le ${extraction.date} à ${extraction.heure}` : "Prochaine étape : extraction de la 46") : "Comparez les 2 propositions puis signez en ligne",
+      etape: implantSigne ? (extraction ? `Extraction le ${extraction.date} à ${extraction.heure}` : "Prochaine étape : extraction de la 46") : "Comparez les 2 devis puis signez-en un en ligne",
       progression: implantSigne ? 17 : 5,
     },
     {
@@ -131,7 +134,7 @@ export default function DevisListPage() {
   return (
     <Screen withNav>
       <Body className="ordi:max-w-none">
-        <Title sub="Vos devis par plan de traitement, avec toutes les propositions du cabinet. Comparez, posez vos questions, signez en ligne.">Mes devis</Title>
+        <Title sub="Vos devis par plan de traitement, avec tous les devis du cabinet. Comparez, posez vos questions, signez en ligne.">Mes devis</Title>
 
         <div className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 ordi:mx-0 ordi:px-0">
           {FILTRES.map(([f, label]) => (
@@ -212,7 +215,7 @@ export default function DevisListPage() {
                   <Badge tone="slate">Tarif libre</Badge> <span className="ml-1">Prix fixé par le cabinet, remboursement selon votre contrat.</span>
                 </li>
               </ul>
-              <p className="mt-3 text-xs text-muted-foreground">Le cabinet peut vous faire plusieurs propositions pour un même soin. Vous n&apos;en signez qu&apos;une.</p>
+              <p className="mt-3 text-xs text-muted-foreground">Pour un même plan de traitement, le cabinet peut vous faire plusieurs devis. Vous n&apos;en signez qu&apos;un.</p>
               <Link href="/devis/reste-a-charge" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary">
                 Comprendre mon reste à charge <ChevronRight className="size-3.5" />
               </Link>
@@ -269,7 +272,7 @@ function CartePlan({ plan: p }: { plan: Plan }) {
 
       <div className="px-4 pb-4 ordi:px-5">
         <div className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-          {p.propositions.length > 1 ? `${p.propositions.length} propositions` : "1 proposition"}
+          {p.plan ? `${p.plan} · ` : ""}{p.propositions.length > 1 ? `${p.propositions.length} devis` : "1 devis"}
         </div>
         <div className={cn("grid gap-2", p.propositions.length === 3 ? "ordi:grid-cols-3" : p.propositions.length === 2 ? "ordi:grid-cols-2" : "")}>
           {p.propositions.map((o) => (
@@ -287,7 +290,7 @@ function CartePlan({ plan: p }: { plan: Plan }) {
                   {o.panier && <Badge tone={panierTone[o.panier] ?? "slate"}>{o.panier}</Badge>}
                   {o.choisie && (
                     <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-primary">
-                      <Check className="size-3" /> {p.statut === "a_valider" ? "Choisie" : "Signée"}
+                      <Check className="size-3" /> {p.statut === "a_valider" ? "Choisi" : "Signé"}
                     </span>
                   )}
                 </div>

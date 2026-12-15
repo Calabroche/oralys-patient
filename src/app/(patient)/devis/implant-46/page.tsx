@@ -2,12 +2,13 @@
 
 import { Check, Download, Info } from "lucide-react";
 import { OdontoDevis } from "@/components/odonto-devis";
+import { PlanDevisSoins } from "@/components/devis-soins";
+import { planImplant46 } from "@/lib/plans";
 import { RDV_EXTRACTION_ID } from "@/lib/odontogramme-demo";
-import { cn } from "@/components/ui";
 import { useRetourDevis } from "@/components/retour-devis";
 import { Badge, Body, Button, Card, Footer, Notice, TopBar } from "@/components/ui";
 import { FriseImplant, TableauImplant } from "@/components/plan-implant";
-import { calculImplant, devisImplant, euros, propositionsImplant, texteFourchette } from "@/lib/data";
+import { calculImplant, devisImplant, propositionsImplant, texteFourchette, type PropositionImplantId } from "@/lib/data";
 import { maintenant, useDemo } from "@/lib/store";
 
 export default function DevisImplantPage() {
@@ -54,53 +55,9 @@ export default function DevisImplantPage() {
           />
         </div>
 
-        {/* Propositions du cabinet pour ce même plan de traitement */}
+        {/* Les devis du cabinet pour ce même plan de traitement, comme dans Soins */}
         <div className="mt-6">
-          <div className="mb-2 flex items-baseline justify-between gap-2">
-            <h2 className="text-heading-md">{propositionsImplant.length} propositions du Dr Moreau</h2>
-            <span className="text-xs text-muted-foreground">{signe ? "Proposition signée" : "Choisissez avant de signer"}</span>
-          </div>
-          <div className="grid gap-2.5 ordi:grid-cols-2">
-            {propositionsImplant.map((p) => {
-              const cp = calculImplant(state.mutuelle, p.id);
-              const r = { min: Math.round(cp.reste.min), max: Math.round(cp.reste.max), exact: cp.reste.exact };
-              const choisie = state.implantPropositionId === p.id;
-              return (
-                <button
-                  key={p.id}
-                  disabled={signe && !choisie}
-                  onClick={() => !signe && update({ implantPropositionId: p.id })}
-                  aria-pressed={choisie}
-                  className={cn(
-                    "rounded-xl border bg-white p-4 text-left transition-all",
-                    choisie ? "border-primary ring-2 ring-primary" : "border-slate-200 hover:border-slate-300",
-                    !choisie && "opacity-50 grayscale hover:opacity-80",
-                  )}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <Badge tone="slate">{p.panier}</Badge>
-                    {choisie && <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary"><Check className="size-3.5" /> {signe ? "Signée" : "Choisie"}</span>}
-                  </div>
-                  <div className="mt-2 text-sm font-semibold">{p.libelle}</div>
-                  <div className="text-xs text-muted-foreground">{p.detail}</div>
-                  <dl className="mt-3 grid grid-cols-3 gap-2 text-xs">
-                    <div>
-                      <dt className="text-muted-foreground">Prix total</dt>
-                      <dd className="font-medium">{euros(cp.prix)}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-muted-foreground">Sécu</dt>
-                      <dd className="font-medium">{euros(cp.assuranceMaladie)}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-muted-foreground">Reste</dt>
-                      <dd className="font-bold">{texteFourchette(r)}</dd>
-                    </div>
-                  </dl>
-                </button>
-              );
-            })}
-          </div>
+          <PlanDevisSoins plan={planImplant46()} choisi={state.implantPropositionId} signe={signe} onChoisir={(id) => update({ implantPropositionId: id as PropositionImplantId })} />
         </div>
 
         <div className="mt-6 ordi:grid ordi:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] ordi:items-start ordi:gap-8">

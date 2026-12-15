@@ -3,27 +3,20 @@
 import { useState } from "react";
 import { Download, Play, Check, HelpCircle } from "lucide-react";
 import {
-  Badge,
   Body,
   Button,
-  Card,
   Footer,
   Notice,
   Sheet,
   TopBar,
-  cn,
 } from "@/components/ui";
-import { devis, euros, fourchette, texteFourchette } from "@/lib/data";
+import { devis, fourchette, texteFourchette } from "@/lib/data";
 import { OdontoDevis } from "@/components/odonto-devis";
+import { PlanDevisSoins } from "@/components/devis-soins";
+import { planCouronne36 } from "@/lib/plans";
 import { useRetourDevis } from "@/components/retour-devis";
 import { RDV_POSE_ID } from "@/lib/odontogramme-demo";
 import { maintenant, useDemo } from "@/lib/store";
-
-const panierTone = {
-  "100 % Santé": "citron",
-  "Tarif maîtrisé": "glacier",
-  "Tarif libre": "slate",
-} as const;
 
 export default function DevisPage() {
   const { state, update } = useDemo();
@@ -63,8 +56,7 @@ export default function DevisPage() {
         </div>
         <h1 className="text-heading-xl ordi:text-3xl">{devis.titre}</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          Les 3 options soignent votre dent. Elles diffèrent par le matériau et
-          le prix.
+          Le Dr Moreau vous propose 3 devis dans le même plan de traitement. Ils soignent la dent de la même façon et diffèrent par le matériau et le prix.
         </p>
 
         {signe && (
@@ -85,48 +77,11 @@ export default function DevisPage() {
           />
         </div>
 
-        <div className="mt-6 mb-2 flex items-baseline justify-between gap-2 ordi:mt-8">
-          <h2 className="text-heading-md">{devis.options.length} propositions du Dr Moreau</h2>
-          <span className="text-xs text-muted-foreground">{signe ? "Proposition signée" : "Choisissez avant de signer"}</span>
-        </div>
-        <div className="space-y-3 ordi:grid ordi:grid-cols-3 ordi:gap-4 ordi:space-y-0">
-          {devis.options.map((o) => {
-            const f = fourchette(o, state.mutuelleDeposee, state.mutuelle);
-            const selected = state.optionId === o.id;
-            return (
-              <Card
-                key={o.id}
-                selected={selected}
-                onClick={signe ? undefined : () => update({ optionId: o.id })}
-                className={cn("relative transition-opacity", !selected && "opacity-50 grayscale hover:opacity-80")}
-              >
-                {selected && (
-                  <span className="absolute -top-2.5 right-4 rounded-md bg-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-vert-citron-200">
-                    Choisie
-                  </span>
-                )}
-                <div className="flex items-center justify-between">
-                  <Badge tone={panierTone[o.panier]}>{o.panier}</Badge>
-                  <span className="font-semibold">{euros(o.prix)}</span>
-                </div>
-                <div className="mt-2 flex items-center justify-between">
-                  <span className="text-sm font-semibold">{o.libelle}</span>
-                  <span
-                    className={cn(
-                      "text-sm font-semibold",
-                      f.max === 0
-                        ? "text-vert-citron-700"
-                        : f.max > 300
-                          ? "text-rose-poudre-600"
-                          : "",
-                    )}
-                  >
-                    Reste {texteFourchette(f)}
-                  </span>
-                </div>
-              </Card>
-            );
-          })}
+        <div className="mt-6 ordi:mt-8">
+          <PlanDevisSoins plan={planCouronne36} choisi={state.optionId} signe={signe} onChoisir={(id) => update({ optionId: id })} />
+          <p className="mt-2 text-xs text-muted-foreground">
+            Avec votre mutuelle, il vous resterait <b className="text-primary">{texteFourchette(fourchette(choisie, state.mutuelleDeposee, state.mutuelle))}</b> pour le devis choisi.
+          </p>
         </div>
 
         <div className="ordi:mt-8 ordi:grid ordi:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] ordi:items-start ordi:gap-8">
