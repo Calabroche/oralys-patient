@@ -1,15 +1,17 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { Body, Button, Card, Footer, TopBar, cn } from "@/components/ui";
-import { devis, euros, resteACharge } from "@/lib/data";
-import { useDemo } from "@/lib/store";
+import { Body, Button, Card, Footer, Notice, TopBar, cn } from "@/components/ui";
+import { devis, euros, fourchette, texteFourchette } from "@/lib/data";
+import { acompteDemande, useDemo } from "@/lib/store";
 
 export default function TraitementPage() {
   const { state } = useDemo();
   const o = devis.options.find((x) => x.id === state.optionId)!;
-  const rac = resteACharge(o);
-  const paye = state.paiement ? (state.paiement.mode === "acompte" ? state.paiement.montant : state.paiement.montant) : 0;
+  const f = fourchette(o, state.mutuelleDeposee);
+  const rac = f.max;
+  const paye = state.paiement?.montant ?? 0;
+  const acompte = acompteDemande(state);
   const pose = state.rdvs.find((r) => r.id === "pose");
   const signe = state.devisStatut === "signe";
 
@@ -17,7 +19,7 @@ export default function TraitementPage() {
     { titre: "Consultation et devis", detail: signe ? "2 déc. · signé" : "2 déc. · à valider", etat: signe ? "fait" : "encours" },
     {
       titre: "Préparation de la dent",
-      detail: pose ? `${pose.date} · ${pose.heure} · Dr Moreau` : "à planifier",
+      detail: pose ? `${pose.date} · ${pose.heure} · Dr Moreau${pose.aConfirmer ? " · à confirmer" : ""}` : "à planifier",
       etat: signe ? "encours" : "avenir",
     },
     { titre: "Pose de la couronne", detail: "janvier", etat: "avenir" },
@@ -30,6 +32,16 @@ export default function TraitementPage() {
       <Body>
         <h1 className="text-heading-xl">{devis.titre}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{o.libelle} · Oralpes</p>
+        {state.signeAuFauteuil && (
+          <div className="mt-4">
+            <Notice tone="glacier">Signé au cabinet le 2 déc. Votre espace a été mis à jour automatiquement.</Notice>
+          </div>
+        )}
+        {pose?.aConfirmer && (
+          <div className="mt-4">
+            <Notice tone="rose">Créneau réservé 48 h. Versez l&apos;acompte de {euros(acompte)} pour le confirmer.</Notice>
+          </div>
+        )}
 
         <div className="relative mt-6">
           <div className="absolute bottom-4 left-[13px] top-4 w-0.5 bg-slate-200" />
@@ -64,7 +76,9 @@ export default function TraitementPage() {
           <div>
             <div className="text-sm font-semibold">Paiements</div>
             <div className="text-xs text-muted-foreground">
-              {paye ? `${euros(paye)} réglé · reste ${euros(Math.max(rac - paye, 0))}` : `Reste à charge estimé ${euros(rac)}`}
+              {paye
+                ? `${euros(paye)} réglé · reste ${texteFourchette({ min: Math.max(f.min - paye, 0), max: Math.max(f.max - paye, 0), exact: f.exact })}`
+                : `Reste à charge estimé ${texteFourchette(f)}`}
             </div>
           </div>
           <div
@@ -73,9 +87,13 @@ export default function TraitementPage() {
           />
         </Card>
       </Body>
-      {!pose && signe && (
+      {signe && (!pose || pose.aConfirmer) && (
         <Footer>
-          <Button href="/devis/confirmation">Planifier la pose</Button>
+          {!pose ? (
+            <Button href="/devis/confirmation">Planifier la pose</Button>
+          ) : (
+            <Button href="/devis/acompte">Verser l&apos;acompte de {euros(acompte)}</Button>
+          )}
         </Footer>
       )}
     </main>

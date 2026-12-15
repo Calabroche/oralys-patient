@@ -43,7 +43,9 @@ export type OptionDevis = {
   libelle: string;
   prix: number;
   assuranceMaladie: number;
-  mutuelle: number;
+  mutuelle: number; // montant réel, connu une fois la réponse de la mutuelle déposée
+  mutuelleMin: number; // fourchette affichée tant que la mutuelle n'a pas répondu
+  mutuelleMax: number;
 };
 
 export const devis = {
@@ -54,9 +56,9 @@ export const devis = {
   dateConsultation: "2 déc.",
   echeance: "31 déc.",
   options: [
-    { id: "metal", panier: "100 % Santé", libelle: "Couronne métallique", prix: 290, assuranceMaladie: 72, mutuelle: 218 },
-    { id: "ceramo", panier: "Tarif maîtrisé", libelle: "Céramo-métallique", prix: 440, assuranceMaladie: 72, mutuelle: 278 },
-    { id: "zircone", panier: "Tarif libre", libelle: "Zircone, rendu naturel", prix: 650, assuranceMaladie: 72, mutuelle: 198 },
+    { id: "metal", panier: "100 % Santé", libelle: "Couronne métallique", prix: 290, assuranceMaladie: 72, mutuelle: 218, mutuelleMin: 218, mutuelleMax: 218 },
+    { id: "ceramo", panier: "Tarif maîtrisé", libelle: "Céramo-métallique", prix: 440, assuranceMaladie: 72, mutuelle: 278, mutuelleMin: 240, mutuelleMax: 300 },
+    { id: "zircone", panier: "Tarif libre", libelle: "Zircone, rendu naturel", prix: 650, assuranceMaladie: 72, mutuelle: 198, mutuelleMin: 150, mutuelleMax: 260 },
   ] satisfies OptionDevis[],
 };
 
@@ -64,8 +66,33 @@ export function resteACharge(o: OptionDevis) {
   return o.prix - o.assuranceMaladie - o.mutuelle;
 }
 
+// L'Assurance maladie est connue tout de suite (carte Vitale). La mutuelle, non :
+// tant qu'elle n'a pas répondu, on affiche une fourchette de reste à charge.
+export function fourchette(o: OptionDevis, mutuelleConnue: boolean) {
+  if (mutuelleConnue || o.mutuelleMin === o.mutuelleMax) {
+    const r = resteACharge(o);
+    return { min: r, max: r, exact: true };
+  }
+  return { min: o.prix - o.assuranceMaladie - o.mutuelleMax, max: o.prix - o.assuranceMaladie - o.mutuelleMin, exact: false };
+}
+
+export function texteFourchette(f: { min: number; max: number; exact: boolean }) {
+  return f.exact ? euros(f.min) : `${f.min} à ${euros(f.max)}`;
+}
+
 export const euros = (n: number) =>
   `${n.toLocaleString("fr-FR", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })} €`;
+
+// Odontogramme (numérotation FDI) : dents concernées par le plan de traitement.
+export const arcadeHaut = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28];
+export const arcadeBas = [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38];
+export const dentsPlan: Record<number, { acte: string; etat: "a_faire" | "fait" }> = {
+  36: { acte: "Couronne", etat: "a_faire" },
+  26: { acte: "Soin carie, 12 nov.", etat: "fait" },
+};
+
+// Montants d'acompte qu'un cabinet peut choisir dans ses réglages.
+export const choixAcompte = [0, 50, 100, 200];
 
 export const documents = [
   { id: "devis", cabinet: "oralpes" as CabinetId, titre: "Devis couronne, dent 36", detail: "À valider avant le 31 déc.", type: "devis" },

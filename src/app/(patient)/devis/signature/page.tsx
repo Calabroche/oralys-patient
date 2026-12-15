@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Lock, Eraser } from "lucide-react";
 import { Body, Button, Checkbox, Footer, OtpInput, Sheet, Steps, TopBar } from "@/components/ui";
 import { devis, euros, patient } from "@/lib/data";
-import { maintenant, useDemo } from "@/lib/store";
+import { acompteDemande, maintenant, useDemo } from "@/lib/store";
 
 function SignaturePad({ onChange }: { onChange: (signed: boolean) => void }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -91,12 +91,12 @@ export default function SignaturePage() {
         { id: `s${Date.now()}`, de: "patient", texte: `Devis signé : ${o.libelle} (${euros(o.prix)})`, heure: maintenant() },
       ],
     }));
-    router.push("/devis/acompte");
+    router.push("/devis/confirmation");
   }
 
   return (
     <main className="flex flex-1 flex-col">
-      <TopBar back="/devis/reste-a-charge" right={<div className="w-28"><Steps current={1} total={3} /></div>} />
+      <TopBar back="/devis/reste-a-charge" right={<div className="w-28"><Steps current={1} total={acompteDemande(state) > 0 ? 3 : 2} /></div>} />
       <Body>
         <h1 className="text-heading-xl">Signer votre devis</h1>
         <p className="mt-1 text-sm text-muted-foreground">

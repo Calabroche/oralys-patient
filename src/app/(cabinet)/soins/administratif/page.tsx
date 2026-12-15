@@ -45,6 +45,7 @@ type Item = {
   creneaux?: Creneau[];
   reponseTexte?: boolean;
   motifId?: string;
+  questionDevisId?: string; // question posée sur le devis : la réponse va dans le suivi du devis, pas dans le chat
 };
 
 const T = {
@@ -291,6 +292,27 @@ function lignesDemo(s: DemoState): Item[] {
       reponseTexte: true,
     });
   }
+  for (const q of s.devisQuestions) {
+    items.push({
+      id: `q-${q.id}`,
+      canal: "app",
+      nom: `${patient.prenom} ${patient.nom}`,
+      sousTitre: "38 ans · Dr Moreau",
+      objet: "Question sur le devis couronne 36",
+      extrait: q.texte,
+      tags: [T.devis],
+      chip: "Dans le suivi du devis, pas dans le chat",
+      recu: q.heure.replace(":", "h"),
+      live: true,
+      reponses: [
+        { label: "Question", valeur: q.texte },
+        { label: "Option regardée", valeur: o.libelle },
+      ],
+      dossier,
+      reponseTexte: true,
+      questionDevisId: q.id,
+    });
+  }
   if (s.nouveauPatient) {
     items.push({
       id: "nouveau-patient",
@@ -420,6 +442,15 @@ export default function AdministratifPage() {
   }
 
   function envoyerTexte(i: Item) {
+    if (i.questionDevisId && texte.trim()) {
+      const rep = { texte: texte.trim(), heure: maintenant() };
+      update((s) => ({
+        devisQuestions: s.devisQuestions.map((q) => (q.id === i.questionDevisId ? { ...q, reponse: rep } : q)),
+        traites: s.traites.includes(i.id) ? s.traites : [...s.traites, i.id],
+      }));
+      setFlash("Réponse ajoutée au suivi du devis dans l'app patient.");
+      return;
+    }
     const msg: Message | undefined =
       i.live && texte.trim()
         ? {
@@ -622,7 +653,7 @@ export default function AdministratifPage() {
                   {flash}
                   {sel.live && (
                     <Link
-                      href="/echanges"
+                      href={sel.questionDevisId ? "/devis/couronne-36" : "/echanges"}
                       className="mt-1 block font-semibold underline"
                     >
                       Voir côté patient

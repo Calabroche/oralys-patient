@@ -1,16 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarDays, ChevronRight, MessageSquare, Plus, FileText } from "lucide-react";
+import { CalendarDays, ChevronRight, MessageSquare, Plus, Search } from "lucide-react";
 import { Avatar, Badge, Card, Chip, Logo, Screen, SectionLabel } from "@/components/ui";
-import { cabinets, devis, documents, euros, patient, proches, resteACharge } from "@/lib/data";
+import { useState } from "react";
+import { cabinets, devis, euros, fourchette, patient, proches } from "@/lib/data";
 import { useDemo } from "@/lib/store";
 
 export default function AccueilPage() {
   const { state, update } = useDemo();
   const option = devis.options.find((o) => o.id === state.optionId)!;
   const prochainRdv = state.rdvs[0];
-  const minRac = Math.min(...devis.options.map(resteACharge));
+  const minRac = Math.min(...devis.options.map((o) => fourchette(o, state.mutuelleDeposee).min));
+  const [recherche, setRecherche] = useState("");
 
   return (
     <Screen withNav>
@@ -102,34 +104,47 @@ export default function AccueilPage() {
                   {prochainRdv.date} · {prochainRdv.heure} · {prochainRdv.praticien}
                 </span>
               </span>
+              {prochainRdv.aConfirmer && <Badge tone="rose">Acompte à verser</Badge>}
               <ChevronRight className="size-4 text-slate-400" />
             </Card>
           )}
 
-          <SectionLabel>Mes cabinets</SectionLabel>
+          <label className="mt-5 flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm shadow-sm">
+            <Search className="size-4 text-muted-foreground" />
+            <input
+              value={recherche}
+              onChange={(e) => setRecherche(e.target.value)}
+              placeholder="Trouver un praticien"
+              className="flex-1 bg-transparent outline-none placeholder:text-slate-400"
+            />
+          </label>
+
+          <SectionLabel>Mes praticiens</SectionLabel>
           <div className="space-y-2.5">
-            {state.cabinets.map((id) => {
-              const c = cabinets[id];
-              const docs = documents.filter((d) => d.cabinet === id).length;
-              return (
-                <Card key={id} href={`/cabinet/${id}`}>
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <div className="text-[15px] font-semibold">{c.nom}</div>
-                      <div className="text-xs text-muted-foreground">{c.sousTitre}</div>
+            {state.cabinets
+              .filter((id) => {
+                const q = recherche.trim().toLowerCase();
+                return !q || `${cabinets[id].praticien} ${cabinets[id].nom} ${cabinets[id].sousTitre}`.toLowerCase().includes(q);
+              })
+              .map((id) => {
+                const c = cabinets[id];
+                const rdv = state.rdvs.find((r) => r.cabinet === id);
+                return (
+                  <Card key={id} href={`/cabinet/${id}`} className="flex items-center gap-3">
+                    <Avatar className="size-10 text-xs">{c.initiales}</Avatar>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[15px] font-semibold">{c.praticien}</div>
+                      <div className="truncate text-xs text-muted-foreground">
+                        {rdv ? `Prochain RDV ${rdv.date} à ${rdv.heure}` : id === "oralpes" ? "Dentiste traitant · Oralpes" : c.sousTitre}
+                      </div>
                     </div>
                     {id === "oralpes" && state.devisStatut === "a_valider" && <Badge tone="rose">1 devis</Badge>}
+                    {id === "oralpes" && rdv?.aConfirmer && <Badge tone="rose">À confirmer</Badge>}
                     {id === "lefevre" && <Badge tone="oralink">Nouveau</Badge>}
-                  </div>
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    <Badge tone="slate">
-                      <FileText className="size-3" /> {docs} document{docs > 1 ? "s" : ""}
-                    </Badge>
-                    {id === "oralpes" && prochainRdv && <Badge tone="glacier">RDV {prochainRdv.date}</Badge>}
-                  </div>
-                </Card>
-              );
-            })}
+                    <ChevronRight className="size-4 shrink-0 text-slate-400" />
+                  </Card>
+                );
+              })}
             {!state.cabinets.includes("lefevre") && (
               <Link
                 href="/cabinet/relier"

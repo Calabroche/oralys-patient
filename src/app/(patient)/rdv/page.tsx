@@ -4,7 +4,8 @@ import { useState } from "react";
 import { CalendarDays, Clock, MapPin } from "lucide-react";
 import { Badge, Body, Button, Card, Notice, Screen, Sheet, Title } from "@/components/ui";
 import { cabinets } from "@/lib/data";
-import { useDemo, type Rdv } from "@/lib/store";
+import { euros } from "@/lib/data";
+import { acompteDemande, useDemo, type Rdv } from "@/lib/store";
 
 export default function RdvPage() {
   const { state, update } = useDemo();
@@ -33,7 +34,7 @@ export default function RdvPage() {
                       {cabinets[r.cabinet].nom} · {r.praticien}
                     </div>
                   </div>
-                  <Badge tone="citron">Confirmé</Badge>
+                  {r.aConfirmer ? <Badge tone="rose">À confirmer</Badge> : <Badge tone="citron">Confirmé</Badge>}
                 </div>
                 <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                   <span className="inline-flex items-center gap-1.5">
@@ -46,7 +47,12 @@ export default function RdvPage() {
                     <MapPin className="size-4 text-muted-foreground" /> {cabinets[r.cabinet].adresse}
                   </span>
                 </div>
-                <div className="mt-4 flex gap-2">
+                {r.aConfirmer && (
+                  <Button href="/devis/acompte" className="mt-4 h-10 text-sm">
+                    Verser l&apos;acompte de {euros(acompteDemande(state))} pour confirmer
+                  </Button>
+                )}
+                <div className="mt-2 flex gap-2">
                   <Button variant="outline" className="h-10 flex-1 text-sm" onClick={() => setAction(r)}>
                     Déplacer ou annuler
                   </Button>

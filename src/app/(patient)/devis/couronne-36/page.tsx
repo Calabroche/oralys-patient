@@ -1,16 +1,25 @@
 "use client";
 
 import { useState } from "react";
-import { Download, Play, Check } from "lucide-react";
+import { Download, Play, Check, HelpCircle } from "lucide-react";
 import { Badge, Body, Button, Card, Footer, Notice, Sheet, TopBar, cn } from "@/components/ui";
-import { devis, euros, resteACharge } from "@/lib/data";
-import { useDemo } from "@/lib/store";
+import { devis, euros, fourchette, texteFourchette } from "@/lib/data";
+import { maintenant, useDemo } from "@/lib/store";
 
 const panierTone = { "100 % Santé": "citron", "Tarif maîtrisé": "glacier", "Tarif libre": "slate" } as const;
 
 export default function DevisPage() {
   const { state, update } = useDemo();
   const [video, setVideo] = useState(false);
+  const [question, setQuestion] = useState(false);
+  const [texte, setTexte] = useState("");
+
+  function envoyerQuestion() {
+    if (!texte.trim()) return;
+    update((s) => ({ devisQuestions: [...s.devisQuestions, { id: `${Date.now()}`, texte: texte.trim(), heure: maintenant() }] }));
+    setTexte("");
+    setQuestion(false);
+  }
   const signe = state.devisStatut === "signe";
   const choisie = devis.options.find((o) => o.id === state.optionId)!;
 
@@ -42,7 +51,7 @@ export default function DevisPage() {
 
         <div className="mt-5 space-y-3">
           {devis.options.map((o) => {
-            const rac = resteACharge(o);
+            const f = fourchette(o, state.mutuelleDeposee);
             const selected = state.optionId === o.id;
             return (
               <Card key={o.id} selected={selected} onClick={signe ? undefined : () => update({ optionId: o.id })} className="relative">
@@ -57,8 +66,8 @@ export default function DevisPage() {
                 </div>
                 <div className="mt-2 flex items-center justify-between">
                   <span className="text-sm font-semibold">{o.libelle}</span>
-                  <span className={cn("text-sm font-semibold", rac === 0 ? "text-vert-citron-700" : rac > 300 ? "text-rose-poudre-600" : "")}>
-                    Reste {rac === 0 ? "0 €" : `≈ ${euros(rac)}`}
+                  <span className={cn("text-sm font-semibold", f.max === 0 ? "text-vert-citron-700" : f.max > 300 ? "text-rose-poudre-600" : "")}>
+                    Reste {texteFourchette(f)}
                   </span>
                 </div>
               </Card>
@@ -78,6 +87,49 @@ export default function DevisPage() {
             <span className="block text-xs text-bleu-profond-200">Vidéo Clinicall · 2 min</span>
           </span>
         </button>
+
+        {/* Suivi du devis : les questions sur le devis vivent ici, séparées du chat */}
+        <div className="mt-6 flex items-center justify-between">
+          <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Suivi du devis</div>
+          <button onClick={() => setQuestion(true)} className="inline-flex items-center gap-1 text-sm font-semibold text-primary">
+            <HelpCircle className="size-4" /> Poser une question
+          </button>
+        </div>
+        <div className="mt-2 space-y-2">
+          <div className="flex items-center justify-between rounded-lg bg-white px-3 py-2 text-xs ring-1 ring-slate-200">
+            <span>Devis envoyé par Dr Moreau</span>
+            <span className="text-muted-foreground">{devis.dateConsultation}</span>
+          </div>
+          {state.mutuelleDeposee && (
+            <div className="flex items-center justify-between rounded-lg bg-white px-3 py-2 text-xs ring-1 ring-slate-200">
+              <span>Réponse de la mutuelle déposée</span>
+              <span className="text-muted-foreground">auj.</span>
+            </div>
+          )}
+          {state.devisQuestions.map((q) => (
+            <div key={q.id} className="rounded-lg bg-white p-3 text-sm ring-1 ring-slate-200">
+              <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                <span>Votre question</span>
+                <span>{q.heure}</span>
+              </div>
+              <p className="mt-0.5">{q.texte}</p>
+              {q.reponse ? (
+                <div className="mt-2 rounded-md bg-vert-citron-50 p-2.5 text-sm">
+                  <div className="text-[11px] font-semibold text-vert-citron-800">Dr Moreau · {q.reponse.heure}</div>
+                  {q.reponse.texte}
+                </div>
+              ) : (
+                <div className="mt-2 text-xs text-muted-foreground">En attente de réponse · sous 24 h ouvrées</div>
+              )}
+            </div>
+          ))}
+          {signe && (
+            <div className="flex items-center justify-between rounded-lg bg-white px-3 py-2 text-xs ring-1 ring-slate-200">
+              <span>Devis signé{state.signeAuFauteuil ? " au cabinet" : " dans l'app"}</span>
+              <span className="text-muted-foreground">{state.signeAuFauteuil ? devis.dateConsultation : "auj."}</span>
+            </div>
+          )}
+        </div>
       </Body>
       <Footer>
         {signe ? (
@@ -86,6 +138,22 @@ export default function DevisPage() {
           <Button href="/devis/reste-a-charge">Continuer avec cette option</Button>
         )}
       </Footer>
+
+      <Sheet open={question} onClose={() => setQuestion(false)} title="Une question sur ce devis ?">
+        <p className="-mt-2 text-sm text-muted-foreground">
+          Votre question est jointe au devis. Le cabinet répond ici, dans le suivi du devis, pas dans la discussion.
+        </p>
+        <textarea
+          value={texte}
+          onChange={(e) => setTexte(e.target.value)}
+          rows={4}
+          placeholder="Ex. : la zircone tient-elle aussi longtemps que la céramo-métallique ?"
+          className="mt-4 w-full resize-none rounded-xl border border-slate-200 bg-white p-3 text-sm outline-none focus:border-primary"
+        />
+        <Button className="mt-3" disabled={!texte.trim()} onClick={envoyerQuestion}>
+          Envoyer au cabinet
+        </Button>
+      </Sheet>
 
       <Sheet open={video} onClose={() => setVideo(false)} title="Comprendre la pose d'une couronne">
         <div className="flex aspect-video items-center justify-center rounded-xl bg-primary text-vert-citron-200">

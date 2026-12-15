@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import type { CabinetId } from "./data";
+import { devis, fourchette, type CabinetId } from "./data";
 
 export type DevisStatut = "a_valider" | "en_discussion" | "signe" | "refuse";
 
@@ -34,6 +34,14 @@ export type Rdv = {
   heure: string;
   praticien: string;
   duree: string;
+  aConfirmer?: boolean; // en attente du versement de l'acompte
+};
+
+export type QuestionDevis = {
+  id: string;
+  texte: string;
+  heure: string;
+  reponse?: { texte: string; heure: string };
 };
 
 export type DemoState = {
@@ -52,6 +60,11 @@ export type DemoState = {
   // Côté cabinet (Administratif d'Oralys Soins)
   traites: string[];
   liensEnvoyes: string[];
+  // Réglage du cabinet : acompte demandé pour confirmer le RDV (0 = pas d'acompte)
+  acompteCabinet: number;
+  // Questions posées sur le devis : elles vivent dans le suivi du devis, pas dans le chat
+  devisQuestions: QuestionDevis[];
+  signeAuFauteuil: boolean;
 };
 
 const initial: DemoState = {
@@ -76,6 +89,9 @@ const initial: DemoState = {
   nouveauPatient: null,
   traites: [],
   liensEnvoyes: [],
+  acompteCabinet: 200,
+  devisQuestions: [],
+  signeAuFauteuil: false,
 };
 
 const KEY = "oralys-patient-demo-v1";
@@ -122,6 +138,12 @@ export function useDemo() {
   const ctx = useContext(DemoContext);
   if (!ctx) throw new Error("useDemo hors DemoProvider");
   return ctx;
+}
+
+// Acompte réellement demandé : le réglage du cabinet, plafonné au reste à charge.
+export function acompteDemande(s: DemoState) {
+  const o = devis.options.find((x) => x.id === s.optionId)!;
+  return Math.min(s.acompteCabinet, fourchette(o, s.mutuelleDeposee).min);
 }
 
 export const maintenant = () =>

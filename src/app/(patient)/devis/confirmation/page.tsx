@@ -4,8 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 import { Avatar, Footer, Steps, Button, cn } from "@/components/ui";
-import { heuresPose, joursPose, patient } from "@/lib/data";
-import { useDemo } from "@/lib/store";
+import { euros, heuresPose, joursPose, patient } from "@/lib/data";
+import { acompteDemande, useDemo } from "@/lib/store";
 
 export default function ConfirmationPage() {
   const router = useRouter();
@@ -13,22 +13,32 @@ export default function ConfirmationPage() {
   const [jour, setJour] = useState("17");
   const [heure, setHeure] = useState("10:30");
   const j = joursPose.find((x) => x.id === jour)!;
+  const acompte = acompteDemande(state);
 
   function confirmer() {
     update((s) => ({
       rdvs: [
-        { id: "pose", cabinet: "oralpes", titre: "Préparation de la dent", date: j.long, heure, praticien: "Dr Moreau", duree: "1 h" },
+        {
+          id: "pose",
+          cabinet: "oralpes",
+          titre: "Préparation de la dent",
+          date: j.long,
+          heure,
+          praticien: "Dr Moreau",
+          duree: "1 h",
+          aConfirmer: acompte > 0 && !s.paiement,
+        },
         ...s.rdvs.filter((r) => r.id !== "pose"),
       ],
     }));
-    router.push("/traitement");
+    router.push(acompte > 0 && !state.paiement ? "/devis/acompte" : "/traitement");
   }
 
   return (
     <main className="flex flex-1 flex-col bg-primary">
       <div className="px-4 pt-5">
         <div className="[&_.bg-primary]:bg-vert-citron-200 [&_.bg-slate-200]:bg-white/15 [&_span]:text-bleu-profond-200">
-          <Steps current={3} total={3} />
+          <Steps current={2} total={acompte > 0 ? 3 : 2} />
         </div>
         <div className="mt-8 flex items-center gap-4 text-white">
           <span className="flex size-14 items-center justify-center rounded-full bg-vert-citron-200 text-primary">
@@ -37,7 +47,7 @@ export default function ConfirmationPage() {
           <div>
             <div className="text-heading-xl">C&apos;est signé, {patient.prenom}.</div>
             <div className="text-sm text-bleu-profond-200">
-              {state.paiement ? "Reçu d'acompte envoyé par mail" : "Copie signée envoyée par mail"}
+              Copie signée envoyée par mail
             </div>
           </div>
         </div>
@@ -45,7 +55,10 @@ export default function ConfirmationPage() {
 
       <div className="mt-7 flex flex-1 flex-col rounded-t-3xl bg-slate-50 px-4 pt-6">
         <div className="text-heading-lg">Planifiez la pose</div>
-        <div className="mt-0.5 text-xs text-muted-foreground">Délai de réflexion respecté : à partir du 16 déc.</div>
+        <div className="mt-0.5 text-xs text-muted-foreground">
+          Délai de réflexion respecté : à partir du 16 déc.
+          {acompte > 0 && !state.paiement && <> Oralpes demande ensuite un acompte de {euros(acompte)} pour confirmer le rendez-vous.</>}
+        </div>
 
         <div className="mt-4 grid grid-cols-4 gap-2 text-center">
           {joursPose.map((d) => (
@@ -85,7 +98,7 @@ export default function ConfirmationPage() {
         <div className="-mx-4 mt-auto">
           <Footer>
             <Button onClick={confirmer}>
-              Confirmer {j.long} à {heure}
+              {acompte > 0 && !state.paiement ? `Réserver ${j.long} à ${heure}` : `Confirmer ${j.long} à ${heure}`}
             </Button>
             <Button variant="ghost" href="/accueil">
               Plus tard

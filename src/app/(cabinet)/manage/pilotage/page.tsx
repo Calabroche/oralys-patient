@@ -2,6 +2,7 @@
 
 import { CabinetShell } from "@/components/cabinet-shell";
 import { cn } from "@/components/ui";
+import { choixAcompte } from "@/lib/data";
 import { useDemo, type DemoState } from "@/lib/store";
 
 /*
@@ -49,7 +50,7 @@ function calculer(s: DemoState) {
     liensVocal: BASE.liensVocal + s.liensEnvoyes.length,
     horsDelai: BASE.horsDelai,
     live:
-      (s.active ? 1 : 0) + (s.devisStatut === "signe" ? 1 : 0) + (s.paiement ? 1 : 0) + (s.hesitation ? 1 : 0) + s.demandes.length + propositions.length + s.liensEnvoyes.length + (s.nouveauPatient ? 1 : 0),
+      (s.active ? 1 : 0) + (s.devisStatut === "signe" ? 1 : 0) + (s.paiement ? 1 : 0) + (s.hesitation ? 1 : 0) + s.demandes.length + propositions.length + s.liensEnvoyes.length + (s.nouveauPatient ? 1 : 0) + s.devisQuestions.length,
   };
 }
 
@@ -116,7 +117,7 @@ const CANAUX = [
 ] as const;
 
 export default function PilotagePage() {
-  const { state, reset } = useDemo();
+  const { state, reset, update } = useDemo();
   const k = calculer(state);
   const totalMotifs = Object.values(k.motifs).reduce((a, b) => a + b, 0);
   const totalCanaux = k.canaux.app + k.canaux.vocal + k.canaux.mail;
@@ -143,7 +144,31 @@ export default function PilotagePage() {
         </div>
       </div>
 
-      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {/* Réglage cabinet : chaque cabinet choisit l'acompte demandé pour confirmer un RDV de soins */}
+      <div className="mt-5 flex flex-col gap-3 rounded-xl border border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div className="text-sm font-semibold text-slate-900">Réglage · acompte pour confirmer un rendez-vous de soins</div>
+          <div className="mt-0.5 text-xs text-slate-500">
+            Le patient signe, choisit son créneau, puis verse l&apos;acompte pour le confirmer. 0 € = pas d&apos;acompte.
+          </div>
+        </div>
+        <div className="flex shrink-0 gap-1 rounded-lg bg-slate-100 p-1">
+          {choixAcompte.map((m) => (
+            <button
+              key={m}
+              onClick={() => update({ acompteCabinet: m })}
+              className={cn(
+                "rounded-md px-3 py-1.5 text-xs font-semibold tabular-nums",
+                state.acompteCabinet === m ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800",
+              )}
+            >
+              {m} €
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Tuile hero titre="Indicateur principal · devis signés en ligne" valeur={`${pct(k.signes, k.envoyes)} %`} detail={`${k.signes} / ${k.envoyes} envoyés · délai médian 3,5 j`} />
         <Tuile titre="Taux d'activation des comptes" valeur={`${pct(k.comptes, k.invitations)} %`} detail={`${k.comptes} comptes / ${k.invitations} invitations`} />
         <Tuile titre="Délai médian de 1re réponse" valeur="2 h 40" detail="92 % sous 24 h ouvrées (délai affiché)" />

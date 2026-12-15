@@ -1,9 +1,36 @@
 "use client";
 
 import Link from "next/link";
-import { Mail, MessageCircle, Search, LogIn, RotateCcw, ChevronRight, Stethoscope, Inbox, BarChart3 } from "lucide-react";
+import { Mail, MessageCircle, Search, LogIn, RotateCcw, ChevronRight, Stethoscope, Inbox, BarChart3, PenLine } from "lucide-react";
 import { Logo, Badge } from "@/components/ui";
-import { useDemo } from "@/lib/store";
+import { euros } from "@/lib/data";
+import { useDemo, type DemoState } from "@/lib/store";
+
+// Patient qui a tout fait au cabinet : devis signé au fauteuil, acompte payé, RDV pris en sortant.
+// Son espace doit déjà être à jour quand il ouvre l'app.
+const signeAuFauteuil = (s: DemoState): Partial<DemoState> => {
+  const montant = Math.min(s.acompteCabinet, 318);
+  return {
+    active: true,
+    signeAuFauteuil: true,
+    devisStatut: "signe",
+    optionId: "zircone",
+    paiement: montant > 0 ? { mode: "acompte", montant } : null,
+    rdvs: [
+      { id: "pose", cabinet: "oralpes", titre: "Préparation de la dent", date: "jeu. 18 déc.", heure: "9:00", praticien: "Dr Moreau", duree: "1 h" },
+      ...s.rdvs.filter((r) => r.id !== "pose"),
+    ],
+    messages: [
+      ...s.messages,
+      {
+        id: `f${Date.now()}`,
+        de: "cabinet",
+        texte: `Merci Claire. Votre devis signé au cabinet${montant > 0 ? `, votre acompte de ${euros(montant)}` : ""} et votre rendez-vous du 18 déc. sont dans votre espace.`,
+        heure: "2 déc., 11:40",
+      },
+    ],
+  };
+};
 
 const parcours = [
   {
@@ -12,6 +39,14 @@ const parcours = [
     titre: "Je reçois mon devis par mail",
     detail: "Patient connu · comprendre, signer, payer, planifier",
     version: "V1",
+  },
+  {
+    href: "/accueil",
+    icon: PenLine,
+    titre: "J'ai signé au fauteuil",
+    detail: "Devis, acompte et RDV faits au cabinet · espace déjà à jour",
+    version: "V1",
+    preset: signeAuFauteuil,
   },
   {
     href: "/sms",
@@ -59,11 +94,14 @@ export default function DemoHome() {
 
       <div className="mt-8 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Choisir un parcours</div>
       <div className="mt-3 space-y-2.5">
-        {parcours.map(({ href, icon: Icon, titre, detail, version, avantAccueil }) => (
+        {parcours.map(({ href, icon: Icon, titre, detail, version, avantAccueil, preset }) => (
           <Link
-            key={href}
+            key={titre}
             href={href}
-            onClick={() => avantAccueil && update({ active: true })}
+            onClick={() => {
+              if (preset) update(preset);
+              else if (avantAccueil) update({ active: true });
+            }}
             className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-slate-300"
           >
             <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-vert-citron-200 text-primary">
